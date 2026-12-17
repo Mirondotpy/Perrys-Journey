@@ -7,15 +7,15 @@ In 2D GUI, basically everything is a rectangle even if it doesn't look like it!
 import java.awt.*;
 import java.awt.event.*;
 
-public class PlayerBall extends Rectangle{
+public class Player extends Rectangle{
 
   public int yVelocity;
   public int xVelocity;
-  public final int SPEED = 5; //movement speed of ball
+  public final int SPEED = 10; //movement speed of ball
   public static final int BALL_DIAMETER = 20; //size of ball
 
   //constructor creates ball at given location with given dimensions
-  public PlayerBall(int x, int y){
+  public Player(int x, int y){
     super(x, y, BALL_DIAMETER, BALL_DIAMETER);
   }
 

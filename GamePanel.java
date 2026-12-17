@@ -20,11 +20,11 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
   public Thread gameThread;
   public Image image;
   public Graphics graphics;
-  public PlayerBall ball;
+  public Player ball;
 
 
   public GamePanel(){
-    ball = new PlayerBall(GAME_WIDTH/2, GAME_HEIGHT/2); //create a player controlled ball, set start location to middle of screen
+    ball = new Player(GAME_WIDTH/2, GAME_HEIGHT/2); //create a player controlled ball, set start location to middle of screen
     this.setFocusable(true); //make everything in this class appear on the screen
     this.addKeyListener(this); //start listening for keyboard input
 
@@ -69,14 +69,14 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
     if(ball.y<= 0){
       ball.y = 0;
     }
-    if(ball.y >= GAME_HEIGHT - PlayerBall.BALL_DIAMETER){
-      ball.y = GAME_HEIGHT-PlayerBall.BALL_DIAMETER;
+    if(ball.y >= GAME_HEIGHT - Player.BALL_DIAMETER){
+      ball.y = GAME_HEIGHT-Player.BALL_DIAMETER;
     }
     if(ball.x <= 0){
       ball.x = 0;
     }
-    if(ball.x + PlayerBall.BALL_DIAMETER >= GAME_WIDTH){
-      ball.x = GAME_WIDTH-PlayerBall.BALL_DIAMETER;
+    if(ball.x + Player.BALL_DIAMETER >= GAME_WIDTH){
+      ball.x = GAME_WIDTH-Player.BALL_DIAMETER;
     }
   }
 
