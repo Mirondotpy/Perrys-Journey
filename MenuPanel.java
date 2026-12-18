@@ -50,7 +50,7 @@ public class MenuPanel extends JPanel implements ActionListener {
 
 		g.setColor(Color.BLACK);
 		g.setFont(new Font("Arial", Font.BOLD, 60));
-		String title = "PING PONG";
+		String title = "Perry's Journey";
 		FontMetrics fm = g.getFontMetrics();
 		g.drawString(title, (GamePanel.GAME_WIDTH - fm.stringWidth(title)) / 2, 200);
 	}
