@@ -1,13 +1,13 @@
-/* Main class starts the game
-All it does is run the constructor in GameFrame class
-
-This is a common technique among coders to keep things organized (and handy when coding in repl.it since we're forced to call a class Main, which isn't always very descriptive)
-*/ 
+/*
+Authors: Vishwa Theivendirarajah, Miron Attard
+Date modified: 2026/12/18
+Description: Main class starts the game - all it does is run the constructor in GameFrame class.
+*/
 
 class Main {
-  public static void main(String[] args) {
+    public static void main(String[] args) {
 
-    new GameFrame();
-    
-  }
+        new GameFrame();
+        
+    }
 }

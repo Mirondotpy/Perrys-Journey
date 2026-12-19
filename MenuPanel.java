@@ -1,9 +1,9 @@
 /*
- * Author: Vishwa Theivendirarajah
- * Date: 12/13/2006
- * Description: Represents the main menu user interface panel featuring buttons 
- * for starting the game, opening settings, and exiting the application.
-*/
+Author: Vishwa Theivendirarajah
+Date modified: 2026/12/18
+Description: MenuPanel creates the main menu UI with buttons for starting and exiting the game.
+    Child of JPanel to implement Swing UI.
+*/ 
 
 import java.awt.*;
 import java.awt.event.*;
@@ -50,7 +50,7 @@ public class MenuPanel extends JPanel implements ActionListener {
 
 		g.setColor(Color.BLACK);
 		g.setFont(new Font("Arial", Font.BOLD, 60));
-		String title = "PING PONG";
+		String title = "Perry's Journey";
 		FontMetrics fm = g.getFontMetrics();
 		g.drawString(title, (GamePanel.GAME_WIDTH - fm.stringWidth(title)) / 2, 200);
 	}
