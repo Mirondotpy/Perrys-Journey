@@ -13,25 +13,31 @@ import javax.swing.*;
 
 public class GamePanel extends JPanel implements Runnable, KeyListener {
 
-    //dimensions of window
+    // Dimensions of window
     public static final int GAME_WIDTH = 1080;
     public static final int GAME_HEIGHT = 720;
 
+    // Physics constants
+    public static final double GRAVITY = 9.8; // Measured in pixels per tick squared
+    public static final double AIR_DRAG = 0.98;
+    public static final double LAND_DRAG = 0.8;
+
+    // Game objects
     public Thread gameThread;
     public Image image;
     public Graphics graphics;
-    public Player ball;
+    public Player perry;
 
 
     public GamePanel(){
-        ball = new Player(GAME_WIDTH/2, GAME_HEIGHT/2); //create a player controlled ball, set start location to middle of screen
-        this.setFocusable(true); //make everything in this class appear on the screen
-        this.addKeyListener(this); //start listening for keyboard input
+        perry = new Player(GAME_WIDTH/2, GAME_HEIGHT/2); // Create Perry, set start location to middle of screen
+        this.setFocusable(true); // Make everything in this class appear on the screen
+        this.addKeyListener(this); // Start listening for keyboard input
 
         //add the MousePressed method from the MouseAdapter - by doing this we can listen for mouse input. We do this differently from the KeyListener because MouseAdapter has SEVEN mandatory methods - we only need one of them, and we don't want to make 6 empty methods
         addMouseListener(new MouseAdapter() {
             public void mousePressed(MouseEvent e) {
-                ball.mousePressed(e);
+                perry.mousePressed(e);
             }
         });
         this.setPreferredSize(new Dimension(GAME_WIDTH, GAME_HEIGHT));
@@ -53,30 +59,30 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
 
     //call the draw methods in each class to update positions as things move
     public void draw(Graphics g){
-        ball.draw(g);
+        perry.draw(g);
     }
 
     //call the move methods in other classes to update positions
     //this method is constantly called from run(). By doing this, movements appear fluid and natural. If we take this out the movements appear sluggish and laggy
     public void move(){
-        ball.move();
+        perry.move();
     }
 
     //handles all collision detection and responds accordingly
     public void checkCollision(){
         
         //force player to remain on screen
-        if(ball.y<= 0){
-            ball.y = 0;
+        if(perry.y<= 0){
+            perry.y = 0;
         }
-        if(ball.y >= GAME_HEIGHT - Player.BALL_DIAMETER){
-            ball.y = GAME_HEIGHT-Player.BALL_DIAMETER;
+        if(perry.y >= GAME_HEIGHT - Player.PLAYER_WIDTH){
+            perry.y = GAME_HEIGHT-Player.PLAYER_WIDTH;
         }
-        if(ball.x <= 0){
-            ball.x = 0;
+        if(perry.x <= 0){
+            perry.x = 0;
         }
-        if(ball.x + Player.BALL_DIAMETER >= GAME_WIDTH){
-            ball.x = GAME_WIDTH-Player.BALL_DIAMETER;
+        if(perry.x + Player.PLAYER_WIDTH >= GAME_WIDTH){
+            perry.x = GAME_WIDTH-Player.PLAYER_WIDTH;
         }
     }
 
@@ -106,12 +112,12 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
 
     //if a key is pressed, we'll send it over to the PlayerBall class for processing
     public void keyPressed(KeyEvent e){
-        ball.keyPressed(e);
+        perry.keyPressed(e);
     }
 
     //if a key is released, we'll send it over to the PlayerBall class for processing
     public void keyReleased(KeyEvent e){
-        ball.keyReleased(e);
+        perry.keyReleased(e);
     }
 
     //left empty because we don't need it; must be here because it is required to be overridded by the KeyListener interface

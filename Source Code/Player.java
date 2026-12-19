@@ -10,54 +10,36 @@ import java.awt.event.*;
 
 public class Player extends Rectangle {
 
-    public int yVelocity;
-    public int xVelocity;
-    public final int SPEED = 5; //movement speed of ball
-    public static final int BALL_DIAMETER = 20; //size of ball
+    // Define player motion and size paramesters
+    public static final int PLAYER_WIDTH = 20;
+    public static final int PLAYER_HEIGHT = 60;
+    public static final double X_ACCELERATION = 2;
+
+    public double yVelocity;
+    public double xVelocity;
+    // Saves the fractional components of the paddle's position
+    private double yRemainder = 0;
+    private double xRemainder = 0;
+
+    // Stores the status of the each key
+    private boolean[] movementKeys = new boolean[256];
 
     //constructor creates ball at given location with given dimensions
     public Player(int x, int y){
-        super(x, y, BALL_DIAMETER, BALL_DIAMETER);
+        super(x, y, PLAYER_WIDTH, PLAYER_WIDTH);
     }
 
-    //called from GamePanel when any keyboard input is detected
-    //updates the direction of the ball based on user input
-    //if the keyboard input isn't any of the options (d, a, w, s), then nothing happens
+    // Called from GamePanel when any keyboard input is detected and saves it in the array
     public void keyPressed(KeyEvent e){
-        if(e.getKeyChar() == 'd'){
-            setXDirection(SPEED);
-        }
-
-        if(e.getKeyChar() == 'a'){
-            setXDirection(SPEED*-1);
-        }
-
-        if(e.getKeyChar() == 'w'){
-            setYDirection(SPEED*-1);
-        }
-
-        if(e.getKeyChar() == 's'){
-            setYDirection(SPEED);
+        if (e.getKeyCode() < movementKeys.length) {
+            movementKeys[e.getKeyCode()] = true;
         }
     }
 
-    //called from GamePanel when any key is released (no longer being pressed down)
-    //Makes the ball stop moving in that direction
+    // Called from GamePanel when any key is released and saves that key press in the array
     public void keyReleased(KeyEvent e){
-        if(e.getKeyChar() == 'd'){
-            setXDirection(0);
-        }
-
-        if(e.getKeyChar() == 'a'){
-            setXDirection(0);
-        }
-
-        if(e.getKeyChar() == 'w'){
-            setYDirection(0);
-        }
-
-        if(e.getKeyChar() == 's'){
-            setYDirection(0);
+        if (e.getKeyCode() < movementKeys.length) {
+            movementKeys[e.getKeyCode()] = false;
         }
     }
 
@@ -81,15 +63,25 @@ public class Player extends Rectangle {
     //called frequently from both PlayerBall class and GamePanel class
     //updates the current location of the ball
     public void move(){
-        y = y + yVelocity;
-        x = x + xVelocity;
+
+        // Convert movement to int
+        xRemainder += xVelocity;
+        yRemainder += yVelocity;
+        int xMovement = (int) xRemainder;
+        int yMovement = (int) yRemainder;
+
+        // Move that many pixels, and subtract off from remainder (leaving an amount from -1 to 1)
+        x += xMovement;
+        y += yMovement;
+        xRemainder -= xMovement;
+        yRemainder -= yMovement;
     }
 
     //called frequently from the GamePanel class
     //draws the current location of the ball to the screen
     public void draw(Graphics g){
         g.setColor(Color.black);
-        g.fillOval(x, y, BALL_DIAMETER, BALL_DIAMETER);
+        g.fillOval(x, y, PLAYER_WIDTH, PLAYER_WIDTH);
     }
     
 }
