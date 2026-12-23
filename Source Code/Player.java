@@ -101,9 +101,11 @@ public class Player extends Rectangle {
         // Quick checks for if the player collides with the sides of the screen - shouldn't happen in a cave world
         if (x < 0) {
             x = 0;
+            xVelocity = 0;
         }
         if (x + width > map.getWorldWidth()) {
             x = map.getWorldWidth() - width;
+            xVelocity = 0;
         }
         if (y < 0) {
             y = 0;
@@ -122,14 +124,22 @@ public class Player extends Rectangle {
         for (Rectangle tile : map.nearbyTerrain(playerBounds)) {
             // Has a collision occured?
             if (playerBounds.intersects(tile)) {
-                // Set the player's x position to just touch the side of the tile based on the direction they're travelling
-                if (previousX + this.width <= tile.x) { // Moving right
-                    x = tile.x - this.width;
-                } else if (previousX >= tile.x + tile.width) { // Moving left
-                    x = tile.x + tile.width;
-                }
-                // Update the position of the player bounds rectangle
-                playerBounds.setLocation(x, y);
+                // Does the previous position of the player overlap this tile vertically?
+                // This makes sure that horizontal collisions aren't activated when falling on the floor
+                if (previousY + this.height > tile.y && previousY < tile.y + tile.height) {
+                    // Set the player's x position to just touch the side of the tile based on the direction they're travelling
+                    if (previousX + this.width <= tile.x) { // Moving right
+                        x = tile.x - this.width;
+                        xVelocity = 0;
+                        xRemainder = 0;
+                    } else if (previousX >= tile.x + tile.width) { // Moving left
+                        x = tile.x + tile.width;
+                        xVelocity = 0;
+                        xRemainder = 0;
+                    }
+                    // Update the position of the player bounds rectangle
+                    playerBounds.setLocation(x, y);
+                }   
             }
         }
 
@@ -144,9 +154,11 @@ public class Player extends Rectangle {
                 if (previousY + this.height <= terrain.y) { // Moving down
                     y = terrain.y - this.height;
                     yVelocity = 0;
+                    yRemainder = 0;
                 } else if (previousY >= terrain.y + terrain.height) { // Moving up
                     y = terrain.y + terrain.height;
                     yVelocity = 0;
+                    yRemainder = 0;
                 }
                 // Update the position of the player bounds rectangle
                 playerBounds.setLocation(x, y);

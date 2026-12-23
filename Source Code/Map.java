@@ -85,13 +85,13 @@ public class Map {
         return rows * TILE_SIZE;
     }
 
-    public void draw(Graphics g, Player perry) {
+    public void draw(Graphics g, Player player) {
         g.setColor(Color.black);
 
         int screenCentreX = GamePanel.GAME_WIDTH / 2; // Define the centres of the screen and Perry
         int screenCentreY = GamePanel.GAME_HEIGHT / 2;
-        int playerCentreX = perry.x + perry.width / 2;
-        int playerCentreY = perry.y + perry.height / 2;
+        int playerCentreX = player.x + player.width / 2;
+        int playerCentreY = player.y + player.height / 2;
         Rectangle visibleWorld = new Rectangle(
             playerCentreX - screenCentreX, // Location is the top right corner of the screen
             playerCentreY - screenCentreY,

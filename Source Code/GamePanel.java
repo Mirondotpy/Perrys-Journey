@@ -20,20 +20,24 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
 
     // Physics constants
     public static final double GRAVITY = 0.5; // Measured in pixels per tick squared
-    public static final double AIR_DRAG = 0.98;
-    public static final double LAND_DRAG = 0.8;
+    public static final double AIR_DRAG = 0.98; // Multiplier every tick in air
+    public static final double LAND_DRAG = 0.8; // Multiplier every tick on land
 
     // Game objects
-    public static final int PLAYER_SPAWN_X = 320;
-    public static final int PLAYER_SPAWN_Y = 300;
     public Thread gameThread;
     public Image image;
     public Graphics graphics;
     public Player perry;
     public Map map;
+    // Measured in tiles, the player will spawn on top of this tile
+    public static final int PLAYER_SPAWN_X = 10;
+    public static final int PLAYER_SPAWN_Y = 10;
 
     public GamePanel(){
-        perry = new Player(PLAYER_SPAWN_X, PLAYER_SPAWN_Y);
+        int spawnXPixels = PLAYER_SPAWN_X * Map.TILE_SIZE + (Map.TILE_SIZE - Player.PLAYER_WIDTH)/2;
+        int spawnYPixels = PLAYER_SPAWN_Y * Map.TILE_SIZE - Player.PLAYER_HEIGHT;
+
+        perry = new Player(spawnXPixels, spawnYPixels);
         map = new Map(); // Create the map
 
         this.setFocusable(true); // Make everything in this class appear on the screen
