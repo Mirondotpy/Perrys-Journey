@@ -17,8 +17,9 @@ public class Player extends Rectangle {
     // 50% acceleration when crouching
     private static final double CROUCH_ACCELERATION_MODIFIER = 0.5;
     private static final double JUMP_STRENGTH = 12;
-    public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(30, 60);
-    public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(30, 30);
+    // Dimensions of Perry in different states
+    public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(25, 60);
+    public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(25, 30);
 
     public double yVelocity;
     public double xVelocity;
@@ -37,7 +38,7 @@ public class Player extends Rectangle {
 
     // Jump stuff
     private boolean canJump = true;
-    private boolean hasDoubleJump = true;
+    private boolean hasDoubleJump = false;
     private boolean canDoubleJump = false;
     private boolean isCrouching = false;
 
@@ -94,55 +95,6 @@ public class Player extends Rectangle {
         }
     }
     
-    public void handlePlayerInput() {
-        // -1 if left control, 1 if right control, 0 if none or both
-        int leftRightKeys = (movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0);
-
-        if (inAir) {
-            // Accelerate in the x direction based on key input using air acceleration
-            if (isCrouching) {
-                xVelocity += (X_ACCELERATION_AIR * CROUCH_ACCELERATION_MODIFIER * leftRightKeys);
-            }
-            else {
-                xVelocity += (X_ACCELERATION_AIR * leftRightKeys);
-            }
-
-            // If player has double jump ability and condition is right, perform a double jump on W press
-            if (movementKeys[KeyEvent.VK_W] && hasDoubleJump && canDoubleJump && canJump) {
-                yVelocity = -JUMP_STRENGTH;
-                canDoubleJump = false; // Can't double jump again ground is hit
-                canJump = false; // Can't jump again until W is released
-            }
-        }
-        else {
-            // Accelerate in the x direction based on key input using land acceleration
-            if (isCrouching) {
-                xVelocity += (X_ACCELERATION_LAND * CROUCH_ACCELERATION_MODIFIER * leftRightKeys);
-            }
-            else {
-                xVelocity += (X_ACCELERATION_LAND * leftRightKeys);
-            }
-
-            // Jump on W press unless current press was already used to jump
-            if (movementKeys[KeyEvent.VK_W] && canJump) {
-                yVelocity = -JUMP_STRENGTH;
-                inAir = true;
-                canJump = false; // Can't jump again until W is released
-            }
-        }
-
-        if (!movementKeys[KeyEvent.VK_W] && !canJump) {
-            canJump = true; // W is released, allow jumping again
-        }
-
-        if (movementKeys[KeyEvent.VK_SHIFT] && !isCrouching) {
-            isCrouching = true; // S is pressed, crouch
-            width = PLAYER_SIZE_CROUCHING.width;
-            height = PLAYER_SIZE_CROUCHING.height;
-            y += PLAYER_SIZE_NORMAL.height - PLAYER_SIZE_CROUCHING.height; // Move player down so its feet stay in the same place
-        }
-    }
-
     // Called from GamePanel, handles collisions with tiles, and passes in the map to access them.
     public void checkCollision(Map map) {
 
@@ -228,6 +180,57 @@ public class Player extends Rectangle {
         }
     }
 
+    // Called from GamePanel, moves based on player input
+    public void handlePlayerInput() {
+        // -1 if left control, 1 if right control, 0 if none or both
+        int leftRightKeys = (movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0);
+
+        if (inAir) {
+            // Accelerate in the x direction based on key input using air acceleration
+            if (isCrouching) {
+                xVelocity += (X_ACCELERATION_AIR * CROUCH_ACCELERATION_MODIFIER * leftRightKeys);
+            }
+            else {
+                xVelocity += (X_ACCELERATION_AIR * leftRightKeys);
+            }
+
+            // If player has double jump ability and condition is right, perform a double jump on W press
+            if (movementKeys[KeyEvent.VK_W] && hasDoubleJump && canDoubleJump && canJump) {
+                yVelocity = -JUMP_STRENGTH;
+                canDoubleJump = false; // Can't double jump again ground is hit
+                canJump = false; // Can't jump again until W is released
+            }
+        }
+        else {
+            // Accelerate in the x direction based on key input using land acceleration
+            if (isCrouching) {
+                xVelocity += (X_ACCELERATION_LAND * CROUCH_ACCELERATION_MODIFIER * leftRightKeys);
+            }
+            else {
+                xVelocity += (X_ACCELERATION_LAND * leftRightKeys);
+            }
+
+            // Jump on W press unless current press was already used to jump
+            if (movementKeys[KeyEvent.VK_W] && canJump) {
+                yVelocity = -JUMP_STRENGTH;
+                inAir = true;
+                canJump = false; // Can't jump again until W is released
+            }
+        }
+
+        if (!movementKeys[KeyEvent.VK_W] && !canJump) {
+            canJump = true; // W is released, allow jumping again
+        }
+
+        if (movementKeys[KeyEvent.VK_SHIFT] && !isCrouching) {
+            isCrouching = true; // S is pressed, crouch
+            width = PLAYER_SIZE_CROUCHING.width;
+            height = PLAYER_SIZE_CROUCHING.height;
+            y += PLAYER_SIZE_NORMAL.height - PLAYER_SIZE_CROUCHING.height; // Move player down so its feet stay in the same place
+        }
+    }
+
+    // Called every frame when crouch key is released
     private void tryToUncrouch(Map map) {
         int standingY = y - (PLAYER_SIZE_NORMAL.height - PLAYER_SIZE_CROUCHING.height);
         Rectangle standingBounds = new Rectangle(x, standingY, PLAYER_SIZE_NORMAL.width, PLAYER_SIZE_NORMAL.height);
@@ -235,10 +238,12 @@ public class Player extends Rectangle {
         if (standingY >= 0) {
             for (Rectangle tile : map.nearbyTerrain(standingBounds)) {
                 if (standingBounds.intersects(tile)) {
+                    // If uncrouching would make the player intersect a tile, don't uncrouch
                     return;
                 }
             }
 
+            // Otherwise, uncrouch
             isCrouching = false;
             width = PLAYER_SIZE_NORMAL.width;
             height = PLAYER_SIZE_NORMAL.height;
@@ -252,6 +257,7 @@ public class Player extends Rectangle {
         g.fillRect((GamePanel.GAME_WIDTH-width)/2, (GamePanel.GAME_HEIGHT-height)/2, width, height);
     }
     
+    // Called when the double jump ability is gained
     public void activateDoubleJump() {
         hasDoubleJump = true;
     }
