@@ -11,58 +11,55 @@ import java.awt.event.*;
 public class Player extends Rectangle {
 
     // Define player motion and size paramesters
-    public static final int PLAYER_WIDTH = 20;
+    public static final int PLAYER_WIDTH = 30;
     public static final int PLAYER_HEIGHT = 60;
-    public static final double X_ACCELERATION = 2;
+    public static final double X_ACCELERATION_LAND = 1;
+    public static final double X_ACCELERATION_AIR = X_ACCELERATION_LAND * (1 - GamePanel.AIR_DRAG)/(1 - GamePanel.LAND_DRAG); // This formula makes the top speed on air and land the same
+    public static final double JUMP_STRENGTH = 12;
 
     public double yVelocity;
     public double xVelocity;
     // Saves the fractional components of the paddle's position
     private double yRemainder = 0;
     private double xRemainder = 0;
+    // Saves the previous position of the player for use in collision detection
+    private int previousX = 0;
+    private int previousY = 0;
 
     // Stores the status of the each key
     private boolean[] movementKeys = new boolean[256];
+    private boolean inAir = true;
 
-    //constructor creates ball at given location with given dimensions
+    // Double jump stuff
+
+    // Constructor creates Perry some location with given dimensions
     public Player(int x, int y){
-        super(x, y, PLAYER_WIDTH, PLAYER_WIDTH);
+        super(x, y, PLAYER_WIDTH, PLAYER_HEIGHT);
     }
 
-    // Called from GamePanel when any keyboard input is detected and saves it in the array
+    // Called from GamePanel when any keyboard input is detected, saves it in the array
     public void keyPressed(KeyEvent e){
         if (e.getKeyCode() < movementKeys.length) {
             movementKeys[e.getKeyCode()] = true;
         }
     }
 
-    // Called from GamePanel when any key is released and saves that key press in the array
+    // Called from GamePanel when any key is released, saves that key press in the array
     public void keyReleased(KeyEvent e){
         if (e.getKeyCode() < movementKeys.length) {
             movementKeys[e.getKeyCode()] = false;
         }
     }
 
-    //called from GamePanel whenever a mouse click is detected
-    //changes the current location of the ball to be wherever the mouse is located on the screen
+    // Called from GamePanel whenever a mouse click is detected
     public void mousePressed(MouseEvent e){
-        x = e.getX();
-        y = e.getY();
+
     }
 
-    //called whenever the movement of the ball changes in the y-direction (up/down)
-    public void setYDirection(int yDirection){
-        yVelocity = yDirection;
-    }
-
-    //called whenever the movement of the ball changes in the x-direction (left/right)
-    public void setXDirection(int xDirection){
-        xVelocity = xDirection;
-    }
-
-    //called frequently from both PlayerBall class and GamePanel class
-    //updates the current location of the ball
+    // Called from GamePanel, updates the current location of the ball based on gravity and key presses
     public void move(){
+        previousX = x;
+        previousY = y;
 
         // Convert movement to int
         xRemainder += xVelocity;
@@ -75,13 +72,96 @@ public class Player extends Rectangle {
         y += yMovement;
         xRemainder -= xMovement;
         yRemainder -= yMovement;
+
+        if (inAir) {
+            yVelocity += GamePanel.GRAVITY; // Apply gravity in air
+
+            yVelocity *= GamePanel.AIR_DRAG; // Apply drag on both axes
+            xVelocity *= GamePanel.AIR_DRAG;
+
+            xVelocity += (X_ACCELERATION_AIR * ((movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0))); // Accelerate in the x direction based on key input
+        }
+        else {
+            xVelocity *= GamePanel.LAND_DRAG; // We don't need to apply vertical drag on land, just horizontal
+
+            xVelocity += (X_ACCELERATION_LAND * ((movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0))); // Accelerate in the x direction based on key input
+
+            if (movementKeys[KeyEvent.VK_W]) { // Jump on a W press
+                yVelocity = -JUMP_STRENGTH;
+                inAir = true;
+            }
+        }
+    }
+
+    // Called from GamePanel, handles collisions with tiles, and passes in the map to access them.
+    public void checkCollision(Map map) {
+
+        Rectangle playerBounds = new Rectangle(x, y, width, height); // Define the player's bounding box
+
+        // Quick checks for if the player collides with the sides of the screen - shouldn't happen in a cave world
+        if (x < 0) {
+            x = 0;
+        }
+        if (x + width > map.getWorldWidth()) {
+            x = map.getWorldWidth() - width;
+        }
+        if (y < 0) {
+            y = 0;
+            yVelocity = 0;
+        }
+        if (y + height > map.getWorldHeight()) {
+            y = map.getWorldHeight() - height;
+            yVelocity = 0;
+            inAir = false;
+        }
+
+        // Update the position of the player bounds rectangle
+        playerBounds.setLocation(x, y);
+
+        // Handle collisions in the x direction with each nearby tile
+        for (Rectangle tile : map.nearbyTerrain(playerBounds)) {
+            // Has a collision occured?
+            if (playerBounds.intersects(tile)) {
+                // Set the player's x position to just touch the side of the tile based on the direction they're travelling
+                if (previousX + this.width <= tile.x) { // Moving right
+                    x = tile.x - this.width;
+                } else if (previousX >= tile.x + tile.width) { // Moving left
+                    x = tile.x + tile.width;
+                }
+                // Update the position of the player bounds rectangle
+                playerBounds.setLocation(x, y);
+            }
+        }
+
+        // Update the position of the player bounds rectangle
+        playerBounds.setLocation(x, y);
+
+        // Handle collisions in the x direction with each nearby tile
+        for (Rectangle terrain : map.nearbyTerrain(playerBounds)) {
+            // Has a collision occured?
+            if (playerBounds.intersects(terrain)) {
+                // Set the player's y position to just touch the side of the tile based on the direction they're travelling
+                if (previousY + this.height <= terrain.y) { // Moving down
+                    y = terrain.y - this.height;
+                    yVelocity = 0;
+                } else if (previousY >= terrain.y + terrain.height) { // Moving up
+                    y = terrain.y + terrain.height;
+                    yVelocity = 0;
+                }
+                // Update the position of the player bounds rectangle
+                playerBounds.setLocation(x, y);
+            }
+        }
+
+        // Check whether Perry is standing on terrain and set inAir status accordingly
+        inAir = !map.isStandingOnTerrain(this);
     }
 
     //called frequently from the GamePanel class
     //draws the current location of the ball to the screen
-    public void draw(Graphics g){
-        g.setColor(Color.black);
-        g.fillOval(x, y, PLAYER_WIDTH, PLAYER_WIDTH);
+    public void draw(Graphics g) {
+        g.setColor(Color.blue);
+        g.fillRect((GamePanel.GAME_WIDTH-PLAYER_WIDTH)/2, (GamePanel.GAME_HEIGHT-PLAYER_HEIGHT)/2, PLAYER_WIDTH, PLAYER_HEIGHT);
     }
     
 }

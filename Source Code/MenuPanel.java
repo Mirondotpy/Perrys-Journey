@@ -51,8 +51,8 @@ public class MenuPanel extends JPanel implements ActionListener {
 		g.setColor(Color.BLACK);
 		g.setFont(new Font("Arial", Font.BOLD, 60));
 		String title = "Perry's Journey";
-		FontMetrics fm = g.getFontMetrics();
-		g.drawString(title, (GamePanel.GAME_WIDTH - fm.stringWidth(title)) / 2, 200);
+		FontMetrics metrics = g.getFontMetrics();
+		g.drawString(title, (GamePanel.GAME_WIDTH - metrics.stringWidth(title)) / 2, 200);
 	}
 
 	// Handle button click actions
