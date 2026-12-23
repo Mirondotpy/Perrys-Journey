@@ -58,10 +58,6 @@ public class Player extends Rectangle {
         if (e.getKeyCode() < movementKeys.length) {
             movementKeys[e.getKeyCode()] = false;
         }
-
-        if (e.getKeyCode() == KeyEvent.VK_W) {
-            canJump = true; // W is released, allow jumping again
-        }
     }
 
     // Called from GamePanel whenever a mouse click is detected
@@ -101,7 +97,7 @@ public class Player extends Rectangle {
     public void handlePlayerInput() {
         // -1 if left control, 1 if right control, 0 if none or both
         int leftRightKeys = (movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0);
-        
+
         if (inAir) {
             // Accelerate in the x direction based on key input using air acceleration
             if (isCrouching) {
@@ -133,6 +129,10 @@ public class Player extends Rectangle {
                 inAir = true;
                 canJump = false; // Can't jump again until W is released
             }
+        }
+
+        if (!movementKeys[KeyEvent.VK_W] && !canJump) {
+            canJump = true; // W is released, allow jumping again
         }
 
         if (movementKeys[KeyEvent.VK_SHIFT] && !isCrouching) {
