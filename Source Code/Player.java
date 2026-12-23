@@ -34,7 +34,7 @@ public class Player extends Rectangle {
 
     // Jump stuff
     private boolean canJump = true;
-    private boolean hasDoubleJump = true;
+    private boolean hasDoubleJump = false;
     private boolean canDoubleJump = false;
 
     // Constructor creates Perry some location with given dimensions
@@ -197,11 +197,13 @@ public class Player extends Rectangle {
         inAir = !map.isStandingOnTerrain(this);
     }
 
-    //called frequently from the GamePanel class
-    //draws the current location of the ball to the screen
+    // Called from the GamePanel class, draws the player to the screen
     public void draw(Graphics g) {
         g.setColor(Color.blue);
         g.fillRect((GamePanel.GAME_WIDTH-PLAYER_WIDTH)/2, (GamePanel.GAME_HEIGHT-PLAYER_HEIGHT)/2, PLAYER_WIDTH, PLAYER_HEIGHT);
     }
     
+    public void activateDoubleJump() {
+        hasDoubleJump = true;
+    }
 }
