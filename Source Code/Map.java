@@ -75,18 +75,21 @@ public class Map {
 
         int screenCentreX = GamePanel.GAME_WIDTH / 2; // Define the centre of the screen
         int screenCentreY = GamePanel.GAME_HEIGHT / 2;
+        int playerCentreX = perry.x + perry.width / 2;
+        int playerCentreY = perry.y + perry.height / 2;
+        Rectangle visibleWorld = new Rectangle(
+            playerCentreX - screenCentreX + 100,
+            playerCentreY - screenCentreY + 100,
+            GamePanel.GAME_WIDTH - 200,
+            GamePanel.GAME_HEIGHT - 200
+        );
 
-        for (int row = 0; row < rows; row++) {
-            for (int column = 0; column < columns; column++) {
-                if (tiles[row][column]) { // Only draw the tile if it's filled
-                    int screenX = column * TILE_SIZE
-                        - (perry.x + perry.width / 2) + screenCentreX;
-                    int screenY = row * TILE_SIZE
-                        - (perry.y + perry.height / 2) + screenCentreY;
+        for (Rectangle terrain : nearbyTerrain(visibleWorld)) {
+            int screenX = terrain.x - playerCentreX + screenCentreX;
+            int screenY = terrain.y - playerCentreY + screenCentreY;
 
-                    g.fillRect(screenX, screenY, TILE_SIZE, TILE_SIZE);
-                }
-            }
+
+            g.fillRect(screenX, screenY, terrain.width, terrain.height);
         }
     }
 
@@ -96,12 +99,12 @@ public class Map {
     public void resolveCollisions(Player perry, int previousX, int previousY) {
         Rectangle playerBounds = new Rectangle(perry.x, perry.y, perry.width, perry.height);
 
-        for (Rectangle terrain : nearbyTerrain(playerBounds)) {
-            if (playerBounds.intersects(terrain)) {
-                if (previousX + perry.width <= terrain.x) {
-                    perry.x = terrain.x - perry.width;
-                } else if (previousX >= terrain.x + terrain.width) {
-                    perry.x = terrain.x + terrain.width;
+        for (Rectangle tile : nearbyTerrain(playerBounds)) {
+            if (playerBounds.intersects(tile)) {
+                if (previousX + perry.width <= tile.x) {
+                    perry.x = tile.x - perry.width;
+                } else if (previousX >= tile.x + tile.width) {
+                    perry.x = tile.x + tile.width;
                 }
                 playerBounds.setLocation(perry.x, perry.y);
             }
@@ -125,9 +128,9 @@ public class Map {
         perry.setInAir(!isStandingOnTerrain(perry));
     }
 
-    private boolean isStandingOnTerrain(Player perry) {
+    public boolean isStandingOnTerrain(Player player) {
         // Create a hitbox for Perry's feet, starting at the bottom of the hitbox and going down 2 pixels
-        Rectangle feet = new Rectangle(perry.x + 2, perry.y + perry.height, Math.max(1, perry.width - 4), 2);
+        Rectangle feet = new Rectangle(player.x + 2, player.y + player.height, Math.max(1, player.width - 4), 2);
         for (Rectangle tile : nearbyTerrain(feet)) {
             if (feet.intersects(tile)) {
                 return true;
@@ -137,7 +140,7 @@ public class Map {
     }
 
     // Iterate only potentially overlapping tile cells instead of every tile on the map
-    private Rectangle[] nearbyTerrain(Rectangle bounds) {
+    public Rectangle[] nearbyTerrain(Rectangle bounds) {
         // Define the bounds to check, rounding up in every direction to check past the bounds
         int startColumn = Math.max(0, bounds.x / TILE_SIZE - 1);
         int endColumn = Math.min(columns - 1, (bounds.x + bounds.width) / TILE_SIZE + 1);
