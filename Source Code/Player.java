@@ -229,10 +229,6 @@ public class Player extends Rectangle {
     }
 
     private void tryToUncrouch(Map map) {
-        if (!isCrouching) {
-            return;
-        }
-
         int standingY = y - (PLAYER_SIZE_NORMAL.height - PLAYER_SIZE_CROUCHING.height);
         Rectangle standingBounds = new Rectangle(x, standingY, PLAYER_SIZE_NORMAL.width, PLAYER_SIZE_NORMAL.height);
 
