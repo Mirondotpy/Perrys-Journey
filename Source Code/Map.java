@@ -5,51 +5,64 @@ Description: Loads the world from a text tilemap and draws/collides with solid t
 */
 
 import java.awt.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.nio.file.*; // nio is a file reading package, implementation from GitHub Copilot
 import java.util.List;
 
 public class Map {
     public static final int TILE_SIZE = 32; // Tile size in pixels
 
-    private boolean[][] tiles;
+    private boolean[][] tilemap;
     private int columns;
     private int rows;
 
     public Map() {
-        loadTilemap();
+        loadTilemap(); // Populate the tilemap with the data in the file 
     }
 
+    // loadTilemap function written mostly by GitHub Copilot
     private void loadTilemap() {
-        Path mapPath = Paths.get("Source Code", "map.txt");
+        String tilemapFile = "tilemap.txt";
+        Path mapPath = Paths.get("Source Code", tilemapFile);
 
+        // Catch invalid path if the file is moved or renamed
         if (mapPath == null) {
-            throw new IllegalStateException("Could not find map.txt in 'Source Code/map.txt' or 'map.txt'");
+            throw new IllegalStateException("Could not find " + tilemapFile);
         }
 
+        // Written by GitHub Copilot using prompt
+        // "Please change this implementation based on a list of Rectangles to a tilemap that reads from a text file.
+        // # represents a tile and space represents air. Make sure to catch any errors in input or file path."
         try {
+            // readAllLines returns a List wrapper
             List<String> lines = Files.readAllLines(mapPath);
+            // Catch if the tilemap file is empty
             if (lines.isEmpty()) {
                 throw new IllegalStateException("Map file is empty: " + mapPath);
             }
 
+            // Find the number of rows and columns
             rows = lines.size();
             columns = 0;
             for (String line : lines) {
                 columns = Math.max(columns, line.length());
             }
 
-            tiles = new boolean[rows][columns];
+            // Set the tile boolean array to the correct size
+            tilemap = new boolean[rows][columns];
+            // Cycle through all the tiles to assign them
             for (int row = 0; row < rows; row++) {
                 String line = lines.get(row);
                 for (int column = 0; column < columns; column++) {
+                    // Grab the current character, or a space if it's past the written line in the file
                     char tile = column < line.length() ? line.charAt(column) : ' ';
+
+                    // Assign the tile based on the character at the corresponding location
                     if (tile == '#') {
-                        tiles[row][column] = true;
+                        tilemap[row][column] = true;
                     } else if (tile == ' ') {
-                        tiles[row][column] = false;
+                        tilemap[row][column] = false;
                     } else {
+                        // File contains an invalid character
                         throw new IllegalStateException(
                             "Invalid tile '" + tile + "' in " + mapPath
                             + " at row " + (row + 1) + ", column " + (column + 1)
@@ -57,9 +70,11 @@ public class Map {
                     }
                 }
             }
-        } catch (Exception exception) {
+        }
+        catch (Exception exception) {
             throw new IllegalStateException("Could not load map tilemap: " + mapPath, exception);
         }
+        // End citation
     }
 
     public int getWorldWidth() {
@@ -73,59 +88,23 @@ public class Map {
     public void draw(Graphics g, Player perry) {
         g.setColor(Color.black);
 
-        int screenCentreX = GamePanel.GAME_WIDTH / 2; // Define the centre of the screen
+        int screenCentreX = GamePanel.GAME_WIDTH / 2; // Define the centres of the screen and Perry
         int screenCentreY = GamePanel.GAME_HEIGHT / 2;
         int playerCentreX = perry.x + perry.width / 2;
         int playerCentreY = perry.y + perry.height / 2;
         Rectangle visibleWorld = new Rectangle(
-            playerCentreX - screenCentreX + 100,
-            playerCentreY - screenCentreY + 100,
-            GamePanel.GAME_WIDTH - 200,
-            GamePanel.GAME_HEIGHT - 200
+            playerCentreX - screenCentreX, // Location is the top right corner of the screen
+            playerCentreY - screenCentreY,
+            GamePanel.GAME_WIDTH, // Uses the bounds of the screen
+            GamePanel.GAME_HEIGHT
         );
 
         for (Rectangle terrain : nearbyTerrain(visibleWorld)) {
             int screenX = terrain.x - playerCentreX + screenCentreX;
             int screenY = terrain.y - playerCentreY + screenCentreY;
 
-
             g.fillRect(screenX, screenY, terrain.width, terrain.height);
         }
-    }
-
-    // Resolve collision on the two axes separately. This prevents a diagonal
-    // move from tunneling through a wall or floor and lets the previous position
-    // identify whether the player arrived from above, below, left, or right.
-    public void resolveCollisions(Player perry, int previousX, int previousY) {
-        Rectangle playerBounds = new Rectangle(perry.x, perry.y, perry.width, perry.height);
-
-        for (Rectangle tile : nearbyTerrain(playerBounds)) {
-            if (playerBounds.intersects(tile)) {
-                if (previousX + perry.width <= tile.x) {
-                    perry.x = tile.x - perry.width;
-                } else if (previousX >= tile.x + tile.width) {
-                    perry.x = tile.x + tile.width;
-                }
-                playerBounds.setLocation(perry.x, perry.y);
-            }
-        }
-
-        playerBounds.setLocation(perry.x, perry.y);
-        for (Rectangle terrain : nearbyTerrain(playerBounds)) {
-            if (playerBounds.intersects(terrain)) {
-                if (previousY + perry.height <= terrain.y) {
-                    perry.y = terrain.y - perry.height;
-                    perry.setYVelocity(0);
-                } else if (previousY >= terrain.y + terrain.height) {
-                    perry.y = terrain.y + terrain.height;
-                    perry.setYVelocity(0);
-                }
-                playerBounds.setLocation(perry.x, perry.y);
-            }
-        }
-
-        // Check whether Perry is standing on terrain and set inAir status accordingly
-        perry.setInAir(!isStandingOnTerrain(perry));
     }
 
     public boolean isStandingOnTerrain(Player player) {
@@ -139,7 +118,7 @@ public class Map {
         return false;
     }
 
-    // Iterate only potentially overlapping tile cells instead of every tile on the map
+    // Iterate over potentially overlapping tiles instead of every tile on the map
     public Rectangle[] nearbyTerrain(Rectangle bounds) {
         // Define the bounds to check, rounding up in every direction to check past the bounds
         int startColumn = Math.max(0, bounds.x / TILE_SIZE - 1);
@@ -151,12 +130,14 @@ public class Map {
         java.util.ArrayList<Rectangle> terrain = new java.util.ArrayList<Rectangle>();
         for (int row = startRow; row <= endRow; row++) {
             for (int column = startColumn; column <= endColumn; column++) {
-                if (tiles[row][column]) { // If current tile has collision
+                if (tilemap[row][column]) { // If current tile has collision
                     terrain.add(new Rectangle(column * TILE_SIZE, row * TILE_SIZE,
                         TILE_SIZE, TILE_SIZE));
                 }
             }
         }
+
+        // Return an array since it doesn't need to be modified further
         return terrain.toArray(new Rectangle[terrain.size()]);
     }
 }
