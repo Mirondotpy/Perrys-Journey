@@ -228,7 +228,7 @@ public class Player extends Rectangle {
         }
     }
 
-    public void tryToUncrouch(Map map) {
+    private void tryToUncrouch(Map map) {
         if (!isCrouching) {
             return;
         }
