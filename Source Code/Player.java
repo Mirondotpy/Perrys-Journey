@@ -1,6 +1,6 @@
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/18
+Date modified: 2026/12/23
 Description: Player class represents player-controlled Perry.
     Child of Rectangle to allow for easy drawing and collision detection.
 */
@@ -14,7 +14,7 @@ public class Player extends Rectangle {
     public static final int PLAYER_WIDTH = 30;
     public static final int PLAYER_HEIGHT = 60;
     public static final double X_ACCELERATION_LAND = 1;
-    public static final double X_ACCELERATION_AIR = X_ACCELERATION_LAND * (1 - GamePanel.AIR_DRAG)/(1 - GamePanel.LAND_DRAG); // This formula makes the top speed on air and land the same
+    public static final double X_ACCELERATION_AIR = X_ACCELERATION_LAND * 1.1 * (1 - GamePanel.AIR_DRAG)/(1 - GamePanel.LAND_DRAG); // This formula makes the top speed on air and land the same
     public static final double JUMP_STRENGTH = 12;
 
     public double yVelocity;
@@ -28,10 +28,14 @@ public class Player extends Rectangle {
 
     // Stores the status of the each key
     private boolean[] movementKeys = new boolean[256];
+    
+    // Flag for in air
     private boolean inAir = true;
 
     // Jump stuff
     private boolean canJump = true;
+    private boolean hasDoubleJump = true;
+    private boolean canDoubleJump = false;
 
     // Constructor creates Perry some location with given dimensions
     public Player(int x, int y){
@@ -63,8 +67,7 @@ public class Player extends Rectangle {
 
     // Called from GamePanel, updates the current location of the ball based on gravity and key presses
     public void move() {
-        System.out.println(canJump);
-
+        // Record the previous position
         previousX = x;
         previousY = y;
 
@@ -94,11 +97,19 @@ public class Player extends Rectangle {
     public void handlePlayerInput() {
         if (inAir) {
             xVelocity += (X_ACCELERATION_AIR * ((movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0))); // Accelerate in the x direction based on key input
+
+            // If player has double jump ability and condition is right, perform a double jump on W press
+            if (movementKeys[KeyEvent.VK_W] && hasDoubleJump && canDoubleJump && canJump) {
+                yVelocity = -JUMP_STRENGTH;
+                canDoubleJump = false; // Can't double jump again ground is hit
+                canJump = false; // Can't jump again until W is released
+            }
         }
         else {
             xVelocity += (X_ACCELERATION_LAND * ((movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0))); // Accelerate in the x direction based on key input
 
-            if (movementKeys[KeyEvent.VK_W] && canJump) { // Jump on a W press
+            // Jump on W press unless current press was already used to jump
+            if (movementKeys[KeyEvent.VK_W] && canJump) {
                 yVelocity = -JUMP_STRENGTH;
                 inAir = true;
                 canJump = false; // Can't jump again until W is released
@@ -145,7 +156,8 @@ public class Player extends Rectangle {
                         x = tile.x - this.width;
                         xVelocity = 0;
                         xRemainder = 0;
-                    } else if (previousX >= tile.x + tile.width) { // Moving left
+                    }
+                    else if (previousX >= tile.x + tile.width) { // Moving left
                         x = tile.x + tile.width;
                         xVelocity = 0;
                         xRemainder = 0;
@@ -168,7 +180,10 @@ public class Player extends Rectangle {
                     y = terrain.y - this.height;
                     yVelocity = 0;
                     yRemainder = 0;
-                } else if (previousY >= terrain.y + terrain.height) { // Moving up
+                    // Ground was hit, reactivate double jump
+                    canDoubleJump = true;
+                }
+                else if (previousY >= terrain.y + terrain.height) { // Moving up
                     y = terrain.y + terrain.height;
                     yVelocity = 0;
                     yRemainder = 0;

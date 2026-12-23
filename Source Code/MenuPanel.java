@@ -1,6 +1,6 @@
 /*
 Author: Vishwa Theivendirarajah
-Date modified: 2026/12/18
+Date modified: 2026/12/22
 Description: MenuPanel creates the main menu UI with buttons for starting and exiting the game.
     Child of JPanel to implement Swing UI.
 */ 

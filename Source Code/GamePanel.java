@@ -1,6 +1,6 @@
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/18
+Date modified: 2026/12/23
 Description: GamePanel class runs the main game loop.
     Child of JPanel because JPanel contains methods for drawing to the screen.
     Implements KeyListener interface to listen for keyboard input.

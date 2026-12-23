@@ -1,6 +1,6 @@
 /*
 Author: Miron
-Date modified: 2026/12/22
+Date modified: 2026/12/23
 Description: Loads the world from a text tilemap and draws/collides with solid tiles.
 */
 
@@ -111,7 +111,7 @@ public class Map {
 
     public boolean isStandingOnTerrain(Player player) {
         // Create a hitbox for Perry's feet, starting at the bottom of the hitbox and going down 2 pixels
-        Rectangle feet = new Rectangle(player.x + 2, player.y + player.height, Math.max(1, player.width - 4), 2);
+        Rectangle feet = new Rectangle(player.x, player.y + player.height, player.width, 2);
         for (Rectangle tile : nearbyTerrain(feet)) {
             if (feet.intersects(tile)) {
                 return true;
