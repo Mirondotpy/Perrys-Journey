@@ -11,11 +11,14 @@ import java.awt.event.*;
 public class Player extends Rectangle {
 
     // Define player motion and size paramesters
-    public static final int PLAYER_WIDTH = 30;
-    public static final int PLAYER_HEIGHT = 60;
-    public static final double X_ACCELERATION_LAND = 1;
-    public static final double X_ACCELERATION_AIR = X_ACCELERATION_LAND * 1.1 * (1 - GamePanel.AIR_DRAG)/(1 - GamePanel.LAND_DRAG); // This formula makes the top speed on air and land the same
-    public static final double JUMP_STRENGTH = 12;
+    private static final double X_ACCELERATION_LAND = 1;
+    // Top speed in air is 20% faster than on land, this formula takes into account the difference between air and land drag
+    private static final double X_ACCELERATION_AIR = 1.2 * X_ACCELERATION_LAND * (1 - GamePanel.AIR_DRAG)/(1 - GamePanel.LAND_DRAG);
+    // 50% acceleration when crouching
+    private static final double CROUCH_ACCELERATION_MODIFIER = 0.5;
+    private static final double JUMP_STRENGTH = 12;
+    public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(30, 60);
+    public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(30, 30);
 
     public double yVelocity;
     public double xVelocity;
@@ -34,12 +37,13 @@ public class Player extends Rectangle {
 
     // Jump stuff
     private boolean canJump = true;
-    private boolean hasDoubleJump = false;
+    private boolean hasDoubleJump = true;
     private boolean canDoubleJump = false;
+    private boolean isCrouching = false;
 
     // Constructor creates Perry some location with given dimensions
     public Player(int x, int y){
-        super(x, y, PLAYER_WIDTH, PLAYER_HEIGHT);
+        super(x, y, PLAYER_SIZE_NORMAL.width, PLAYER_SIZE_NORMAL.height);
     }
 
     // Called from GamePanel when any keyboard input is detected, saves it in the array
@@ -95,8 +99,17 @@ public class Player extends Rectangle {
     }
     
     public void handlePlayerInput() {
+        // -1 if left control, 1 if right control, 0 if none or both
+        int leftRightKeys = (movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0);
+        
         if (inAir) {
-            xVelocity += (X_ACCELERATION_AIR * ((movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0))); // Accelerate in the x direction based on key input
+            // Accelerate in the x direction based on key input using air acceleration
+            if (isCrouching) {
+                xVelocity += (X_ACCELERATION_AIR * CROUCH_ACCELERATION_MODIFIER * leftRightKeys);
+            }
+            else {
+                xVelocity += (X_ACCELERATION_AIR * leftRightKeys);
+            }
 
             // If player has double jump ability and condition is right, perform a double jump on W press
             if (movementKeys[KeyEvent.VK_W] && hasDoubleJump && canDoubleJump && canJump) {
@@ -106,7 +119,13 @@ public class Player extends Rectangle {
             }
         }
         else {
-            xVelocity += (X_ACCELERATION_LAND * ((movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0))); // Accelerate in the x direction based on key input
+            // Accelerate in the x direction based on key input using land acceleration
+            if (isCrouching) {
+                xVelocity += (X_ACCELERATION_LAND * CROUCH_ACCELERATION_MODIFIER * leftRightKeys);
+            }
+            else {
+                xVelocity += (X_ACCELERATION_LAND * leftRightKeys);
+            }
 
             // Jump on W press unless current press was already used to jump
             if (movementKeys[KeyEvent.VK_W] && canJump) {
@@ -114,6 +133,13 @@ public class Player extends Rectangle {
                 inAir = true;
                 canJump = false; // Can't jump again until W is released
             }
+        }
+
+        if (movementKeys[KeyEvent.VK_SHIFT] && !isCrouching) {
+            isCrouching = true; // S is pressed, crouch
+            width = PLAYER_SIZE_CROUCHING.width;
+            height = PLAYER_SIZE_CROUCHING.height;
+            y += PLAYER_SIZE_NORMAL.height - PLAYER_SIZE_CROUCHING.height; // Move player down so its feet stay in the same place
         }
     }
 
@@ -172,19 +198,19 @@ public class Player extends Rectangle {
         playerBounds.setLocation(x, y);
 
         // Handle collisions in the x direction with each nearby tile
-        for (Rectangle terrain : map.nearbyTerrain(playerBounds)) {
+        for (Rectangle tile : map.nearbyTerrain(playerBounds)) {
             // Has a collision occured?
-            if (playerBounds.intersects(terrain)) {
+            if (playerBounds.intersects(tile)) {
                 // Set the player's y position to just touch the side of the tile based on the direction they're travelling
-                if (previousY + this.height <= terrain.y) { // Moving down
-                    y = terrain.y - this.height;
+                if (previousY + this.height <= tile.y) { // Moving down
+                    y = tile.y - this.height;
                     yVelocity = 0;
                     yRemainder = 0;
                     // Ground was hit, reactivate double jump
                     canDoubleJump = true;
                 }
-                else if (previousY >= terrain.y + terrain.height) { // Moving up
-                    y = terrain.y + terrain.height;
+                else if (previousY >= tile.y + tile.height) { // Moving up
+                    y = tile.y + tile.height;
                     yVelocity = 0;
                     yRemainder = 0;
                 }
@@ -195,12 +221,39 @@ public class Player extends Rectangle {
 
         // Check whether Perry is standing on terrain and set inAir status accordingly
         inAir = !map.isStandingOnTerrain(this);
+
+        // A blocked uncrouch should be retried as soon as the player has room.
+        if (isCrouching && !movementKeys[KeyEvent.VK_SHIFT]) {
+            tryToUncrouch(map);
+        }
+    }
+
+    public void tryToUncrouch(Map map) {
+        if (!isCrouching) {
+            return;
+        }
+
+        int standingY = y - (PLAYER_SIZE_NORMAL.height - PLAYER_SIZE_CROUCHING.height);
+        Rectangle standingBounds = new Rectangle(x, standingY, PLAYER_SIZE_NORMAL.width, PLAYER_SIZE_NORMAL.height);
+
+        if (standingY >= 0) {
+            for (Rectangle tile : map.nearbyTerrain(standingBounds)) {
+                if (standingBounds.intersects(tile)) {
+                    return;
+                }
+            }
+
+            isCrouching = false;
+            width = PLAYER_SIZE_NORMAL.width;
+            height = PLAYER_SIZE_NORMAL.height;
+            y = standingY;
+        }
     }
 
     // Called from the GamePanel class, draws the player to the screen
     public void draw(Graphics g) {
         g.setColor(Color.blue);
-        g.fillRect((GamePanel.GAME_WIDTH-PLAYER_WIDTH)/2, (GamePanel.GAME_HEIGHT-PLAYER_HEIGHT)/2, PLAYER_WIDTH, PLAYER_HEIGHT);
+        g.fillRect((GamePanel.GAME_WIDTH-width)/2, (GamePanel.GAME_HEIGHT-height)/2, width, height);
     }
     
     public void activateDoubleJump() {

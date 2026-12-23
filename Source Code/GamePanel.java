@@ -30,12 +30,11 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public Player perry;
     public Map map;
     // Measured in tiles, the player will spawn on top of this tile
-    public static final int PLAYER_SPAWN_X = 10;
-    public static final int PLAYER_SPAWN_Y = 10;
+    public static final Point PLAYER_SPAWN = new Point(10, 10);
 
     public GamePanel(){
-        int spawnXPixels = PLAYER_SPAWN_X * Map.TILE_SIZE + (Map.TILE_SIZE - Player.PLAYER_WIDTH)/2;
-        int spawnYPixels = PLAYER_SPAWN_Y * Map.TILE_SIZE - Player.PLAYER_HEIGHT;
+        int spawnXPixels = PLAYER_SPAWN.x * Map.TILE_SIZE + (Map.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
+        int spawnYPixels = PLAYER_SPAWN.y * Map.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.height;
 
         perry = new Player(spawnXPixels, spawnYPixels);
         map = new Map(); // Create the map
