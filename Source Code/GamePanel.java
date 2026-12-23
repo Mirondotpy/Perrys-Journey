@@ -101,6 +101,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
             if(delta >= 1){
                 move();
                 checkCollision();
+                perry.handlePlayerInput();
                 repaint();
                 delta--;
             }

@@ -30,7 +30,8 @@ public class Player extends Rectangle {
     private boolean[] movementKeys = new boolean[256];
     private boolean inAir = true;
 
-    // Double jump stuff
+    // Jump stuff
+    private boolean canJump = true;
 
     // Constructor creates Perry some location with given dimensions
     public Player(int x, int y){
@@ -49,6 +50,10 @@ public class Player extends Rectangle {
         if (e.getKeyCode() < movementKeys.length) {
             movementKeys[e.getKeyCode()] = false;
         }
+
+        if (e.getKeyCode() == KeyEvent.VK_W) {
+            canJump = true; // W is released, allow jumping again
+        }
     }
 
     // Called from GamePanel whenever a mouse click is detected
@@ -57,7 +62,9 @@ public class Player extends Rectangle {
     }
 
     // Called from GamePanel, updates the current location of the ball based on gravity and key presses
-    public void move(){
+    public void move() {
+        System.out.println(canJump);
+
         previousX = x;
         previousY = y;
 
@@ -78,17 +85,23 @@ public class Player extends Rectangle {
 
             yVelocity *= GamePanel.AIR_DRAG; // Apply drag on both axes
             xVelocity *= GamePanel.AIR_DRAG;
-
-            xVelocity += (X_ACCELERATION_AIR * ((movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0))); // Accelerate in the x direction based on key input
         }
         else {
             xVelocity *= GamePanel.LAND_DRAG; // We don't need to apply vertical drag on land, just horizontal
-
+        }
+    }
+    
+    public void handlePlayerInput() {
+        if (inAir) {
+            xVelocity += (X_ACCELERATION_AIR * ((movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0))); // Accelerate in the x direction based on key input
+        }
+        else {
             xVelocity += (X_ACCELERATION_LAND * ((movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0))); // Accelerate in the x direction based on key input
 
-            if (movementKeys[KeyEvent.VK_W]) { // Jump on a W press
+            if (movementKeys[KeyEvent.VK_W] && canJump) { // Jump on a W press
                 yVelocity = -JUMP_STRENGTH;
                 inAir = true;
+                canJump = false; // Can't jump again until W is released
             }
         }
     }
