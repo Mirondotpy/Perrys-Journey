@@ -9,6 +9,7 @@ Description: GamePanel class runs the main game loop.
 
 import java.awt.*;
 import java.awt.event.*;
+
 import javax.swing.*;
 
 public class GamePanel extends JPanel implements Runnable, KeyListener {
@@ -18,19 +19,23 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public static final int GAME_HEIGHT = 720;
 
     // Physics constants
-    public static final double GRAVITY = 9.8; // Measured in pixels per tick squared
-    public static final double AIR_DRAG = 0.98;
+    public static final double GRAVITY = 0.5; // Measured in pixels per tick squared
+    public static final double AIR_DRAG = 0.95;
     public static final double LAND_DRAG = 0.8;
 
     // Game objects
+    public static final int PLAYER_SPAWN_X = 320;
+    public static final int PLAYER_SPAWN_Y = 300;
     public Thread gameThread;
     public Image image;
     public Graphics graphics;
     public Player perry;
-
+    public Map map;
 
     public GamePanel(){
-        perry = new Player(GAME_WIDTH/2, GAME_HEIGHT/2); // Create Perry, set start location to middle of screen
+        perry = new Player(PLAYER_SPAWN_X, PLAYER_SPAWN_Y);
+        map = new Map(); // Create the map
+
         this.setFocusable(true); // Make everything in this class appear on the screen
         this.addKeyListener(this); // Start listening for keyboard input
 
@@ -47,19 +52,21 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
         gameThread.start();
     }
 
-    //paint is a method in java.awt library that we are overriding. It is a special method - it is called automatically in the background in order to update what appears in the window. You NEVER call paint() yourself
-    public void paint(Graphics g){
-        //we are using "double buffering" here - if we draw images directly onto the screen, it takes time and the human eye can actually notice flashes of lag as each pixel on the screen is drawn one at a time. Instead, we are going to draw images OFF the screen, then simply move the image on screen as needed. 
-        image = createImage(GAME_WIDTH, GAME_HEIGHT); //draw off screen
-        graphics = image.getGraphics();
-        draw(graphics);//update the positions of everything on the screen 
-        g.drawImage(image, 0, 0, this); //move the image on the screen
+    // From Miron's Pong game, using GitHub Copilot:
+    // paintComponent is a built-in method and uses double buffering automatically
+    @Override
+    protected void paintComponent(Graphics g){
+        super.paintComponent(g);
+        
+        draw(g); // Draw all the objects on the screen after the screen is drawn
 
     }
+    // End citation
 
     //call the draw methods in each class to update positions as things move
     public void draw(Graphics g){
         perry.draw(g);
+        map.draw(g, perry);
     }
 
     //call the move methods in other classes to update positions
@@ -68,21 +75,24 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
         perry.move();
     }
 
-    //handles all collision detection and responds accordingly
     public void checkCollision(){
-        
-        //force player to remain on screen
-        if(perry.y<= 0){
-            perry.y = 0;
-        }
-        if(perry.y >= GAME_HEIGHT - Player.PLAYER_WIDTH){
-            perry.y = GAME_HEIGHT-Player.PLAYER_WIDTH;
-        }
-        if(perry.x <= 0){
+        // Re
+        map.resolveCollisions(perry, perry.getPreviousX(), perry.getPreviousY());
+
+        if (perry.x < 0) {
             perry.x = 0;
         }
-        if(perry.x + Player.PLAYER_WIDTH >= GAME_WIDTH){
-            perry.x = GAME_WIDTH-Player.PLAYER_WIDTH;
+        if (perry.x + perry.width > map.getWorldWidth()) {
+            perry.x = map.getWorldWidth() - perry.width;
+        }
+        if (perry.y < 0) {
+            perry.y = 0;
+            perry.setYVelocity(0);
+        }
+        if (perry.y + perry.height > map.getWorldHeight()) {
+            perry.y = map.getWorldHeight() - perry.height;
+            perry.setYVelocity(0);
+            perry.setInAir(false);
         }
     }
 
