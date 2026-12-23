@@ -22,7 +22,7 @@ public class Map {
     // loadTilemap function written mostly by GitHub Copilot
     private void loadTilemap() {
         String tilemapFile = "tilemap.txt";
-        Path mapPath = Paths.get("Source Code", tilemapFile);
+        Path mapPath = Paths.get("World Data", tilemapFile);
 
         // Catch invalid path if the file is moved or renamed
         if (mapPath == null) {
@@ -99,11 +99,13 @@ public class Map {
             GamePanel.GAME_HEIGHT
         );
 
-        for (Rectangle terrain : nearbyTerrain(visibleWorld)) {
-            int screenX = terrain.x - playerCentreX + screenCentreX;
-            int screenY = terrain.y - playerCentreY + screenCentreY;
+        // Fill a rectangle with the dimensions and location of each tile
+        for (Rectangle tile : nearbyTerrain(visibleWorld)) {
+            // Find the screen location of the tile
+            int screenX = tile.x - playerCentreX + screenCentreX;
+            int screenY = tile.y - playerCentreY + screenCentreY;
 
-            g.fillRect(screenX, screenY, terrain.width, terrain.height);
+            g.fillRect(screenX, screenY, TILE_SIZE, TILE_SIZE);
         }
     }
 
