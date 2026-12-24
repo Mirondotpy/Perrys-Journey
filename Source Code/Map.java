@@ -1,7 +1,7 @@
 /*
-Author: Miron
-Date modified: 2026/12/23
-Description: Loads the world from a text tilemap and draws/collides with solid tiles.
+Author: Miron Attard
+Date modified: 2026/12/24
+Description: Map class loads the world from a text tilemap, and handles collision code and map drawing.
 */
 
 import java.awt.*;
@@ -11,16 +11,21 @@ import java.util.List;
 public class Map {
     public static final int TILE_SIZE = 32; // Tile size in pixels
 
-    private boolean[][] tilemap;
+    private Tile[][] tilemap;
     private int columns;
     private int rows;
+
+    public static final String COLLIDABLE = "collidable";
 
     public Map() {
         loadTilemap(); // Populate the tilemap with the data in the file 
     }
 
-    // loadTilemap function written mostly by GitHub Copilot
+    // file i/o code written by GitHub Copilot using prompt
+    // "Please change this implementation based on a list of Rectangles to a boolean tilemap that reads from a text file.
+    // # represents a tile and space represents air. Make sure to catch any errors in input or file path."
     private void loadTilemap() {
+        // From GitHub Copilot
         String tilemapFile = "tilemap.txt";
         Path mapPath = Paths.get("World Data", tilemapFile);
 
@@ -28,17 +33,16 @@ public class Map {
         if (mapPath == null) {
             throw new IllegalStateException("Could not find " + tilemapFile);
         }
+        // End citation
 
-        // Written by GitHub Copilot using prompt
-        // "Please change this implementation based on a list of Rectangles to a tilemap that reads from a text file.
-        // # represents a tile and space represents air. Make sure to catch any errors in input or file path."
         try {
-            // readAllLines returns a List wrapper
-            List<String> lines = Files.readAllLines(mapPath);
+            // From GitHub Copilot
+            List<String> lines = Files.readAllLines(mapPath); // readAllLines returns a List wrapper
             // Catch if the tilemap file is empty
             if (lines.isEmpty()) {
                 throw new IllegalStateException("Map file is empty: " + mapPath);
             }
+            // End citation
 
             // Find the number of rows and columns
             rows = lines.size();
@@ -48,35 +52,28 @@ public class Map {
             }
 
             // Set the tile boolean array to the correct size
-            tilemap = new boolean[rows][columns];
+            tilemap = new Tile[rows][columns];
             // Cycle through all the tiles to assign them
             for (int row = 0; row < rows; row++) {
                 String line = lines.get(row);
                 for (int column = 0; column < columns; column++) {
                     // Grab the current character, or a space if it's past the written line in the file
-                    char tile = column < line.length() ? line.charAt(column) : ' ';
+                    char tileCode = column < line.length() ? line.charAt(column) : ' ';
 
                     // Assign the tile based on the character at the corresponding location
-                    if (tile == '#') {
-                        tilemap[row][column] = true;
-                    } else if (tile == ' ') {
-                        tilemap[row][column] = false;
-                    } else {
-                        // File contains an invalid character
-                        throw new IllegalStateException(
-                            "Invalid tile '" + tile + "' in " + mapPath
-                            + " at row " + (row + 1) + ", column " + (column + 1)
-                        );
-                    }
+                    tilemap[row][column] = Tile.fromCode(tileCode);
                 }
             }
         }
-        catch (Exception exception) {
-            throw new IllegalStateException("Could not load map tilemap: " + mapPath, exception);
+
+        // From Github Copilot
+        catch (Exception e) {
+            throw new IllegalStateException("Could not load map tilemap: " + mapPath, e);
         }
         // End citation
     }
 
+    // Small getters for GamePanel to access the size of the world in pixels
     public int getWorldWidth() {
         return columns * TILE_SIZE;
     }
@@ -85,34 +82,45 @@ public class Map {
         return rows * TILE_SIZE;
     }
 
+    // Draws the tiles which are in view of the camera to the screen
     public void draw(Graphics g, Player player) {
-        g.setColor(Color.black);
-
-        int screenCentreX = GamePanel.GAME_WIDTH / 2; // Define the centres of the screen and Perry
-        int screenCentreY = GamePanel.GAME_HEIGHT / 2;
-        int playerCentreX = player.x + player.width / 2;
-        int playerCentreY = player.y + player.height / 2;
-        Rectangle visibleWorld = new Rectangle(
-            playerCentreX - screenCentreX, // Location is the top right corner of the screen
-            playerCentreY - screenCentreY,
-            GamePanel.GAME_WIDTH, // Uses the bounds of the screen
-            GamePanel.GAME_HEIGHT
+        // Define the top left corner of the screen in relation to the world origin
+        Point topLeft = new Point(
+            player.x + player.width / 2 - GamePanel.GAME_WIDTH / 2,
+            player.y + player.height / 2 - GamePanel.GAME_HEIGHT / 2
         );
 
-        // Fill a rectangle with the dimensions and location of each tile
-        for (Rectangle tile : nearbyTerrain(visibleWorld)) {
-            // Find the screen location of the tile
-            int screenX = tile.x - playerCentreX + screenCentreX;
-            int screenY = tile.y - playerCentreY + screenCentreY;
+        // Define the bounds to draw, rounding up in every direction to get partial tiles
+        int startColumn = Math.max(0, topLeft.x / TILE_SIZE);
+        int endColumn = Math.min(columns - 1, (topLeft.x + GamePanel.GAME_WIDTH) / TILE_SIZE);
+        int startRow = Math.max(0, topLeft.y / TILE_SIZE);
+        int endRow = Math.min(rows - 1, (topLeft.y + GamePanel.GAME_HEIGHT) / TILE_SIZE);
 
-            g.fillRect(screenX, screenY, TILE_SIZE, TILE_SIZE);
+        // Keep track of the current tile for accessing properties
+        Tile currentTile;
+
+        // Iterate over all tiles in the viewport
+        for (int row = startRow; row <= endRow; row++) {
+            for (int column = startColumn; column <= endColumn; column++) {
+                // Get the tile at the current location
+                currentTile = tilemap[row][column];
+                
+                // Find the location of the current tile on the screen
+                int screenX = column * TILE_SIZE - topLeft.x;
+                int screenY = row * TILE_SIZE - topLeft.y;
+
+                // Set the graphics colour to the tile's colour, and draw it to the screen
+                g.setColor(currentTile.getColour());
+                g.fillRect(screenX, screenY, TILE_SIZE, TILE_SIZE);
+            }
         }
     }
 
+    // Checks whether the player is standing on a collidable tile
     public boolean isStandingOnTerrain(Player player) {
         // Create a hitbox for Perry's feet, starting at the bottom of the hitbox and going down 2 pixels
         Rectangle feet = new Rectangle(player.x, player.y + player.height, player.width, 2);
-        for (Rectangle tile : nearbyTerrain(feet)) {
+        for (Rectangle tile : nearbyCollidable(feet)) {
             if (feet.intersects(tile)) {
                 return true;
             }
@@ -120,19 +128,21 @@ public class Map {
         return false;
     }
 
-    // Iterate over potentially overlapping tiles instead of every tile on the map
-    public Rectangle[] nearbyTerrain(Rectangle bounds) {
+    // Returns an array containing the hitboxes of all collidable tiles near a specified Rectangle
+    public Rectangle[] nearbyCollidable(Rectangle bounds) {
         // Define the bounds to check, rounding up in every direction to check past the bounds
         int startColumn = Math.max(0, bounds.x / TILE_SIZE - 1);
         int endColumn = Math.min(columns - 1, (bounds.x + bounds.width) / TILE_SIZE + 1);
         int startRow = Math.max(0, bounds.y / TILE_SIZE - 1);
         int endRow = Math.min(rows - 1, (bounds.y + bounds.height) / TILE_SIZE + 1);
 
-        // Create a new list of all the tiles nearby which have collision
+        // Create a new list to store all the tiles nearby which have collision
         java.util.ArrayList<Rectangle> terrain = new java.util.ArrayList<Rectangle>();
         for (int row = startRow; row <= endRow; row++) {
             for (int column = startColumn; column <= endColumn; column++) {
-                if (tilemap[row][column]) { // If current tile has collision
+                
+                // Only add the tile if it's solid
+                if (tilemap[row][column].isSolid()) {
                     terrain.add(new Rectangle(column * TILE_SIZE, row * TILE_SIZE,
                         TILE_SIZE, TILE_SIZE));
                 }

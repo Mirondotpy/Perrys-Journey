@@ -1,6 +1,6 @@
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/23
+Date modified: 2026/12/24
 Description: Player class represents player-controlled Perry.
     Child of Rectangle to allow for easy drawing and collision detection.
 */
@@ -123,7 +123,7 @@ public class Player extends Rectangle {
         playerBounds.setLocation(x, y);
 
         // Handle collisions in the x direction with each nearby tile
-        for (Rectangle tile : map.nearbyTerrain(playerBounds)) {
+        for (Rectangle tile : map.nearbyCollidable(playerBounds)) {
             // Has a collision occured?
             if (playerBounds.intersects(tile)) {
                 // Does the previous position of the player overlap this tile vertically?
@@ -150,7 +150,7 @@ public class Player extends Rectangle {
         playerBounds.setLocation(x, y);
 
         // Handle collisions in the x direction with each nearby tile
-        for (Rectangle tile : map.nearbyTerrain(playerBounds)) {
+        for (Rectangle tile : map.nearbyCollidable(playerBounds)) {
             // Has a collision occured?
             if (playerBounds.intersects(tile)) {
                 // Set the player's y position to just touch the side of the tile based on the direction they're travelling
@@ -236,7 +236,7 @@ public class Player extends Rectangle {
         Rectangle standingBounds = new Rectangle(x, standingY, PLAYER_SIZE_NORMAL.width, PLAYER_SIZE_NORMAL.height);
 
         if (standingY >= 0) {
-            for (Rectangle tile : map.nearbyTerrain(standingBounds)) {
+            for (Rectangle tile : map.nearbyCollidable(standingBounds)) {
                 if (standingBounds.intersects(tile)) {
                     // If uncrouching would make the player intersect a tile, don't uncrouch
                     return;
@@ -253,7 +253,7 @@ public class Player extends Rectangle {
 
     // Called from the GamePanel class, draws the player to the screen
     public void draw(Graphics g) {
-        g.setColor(Color.blue);
+        g.setColor(Color.orange.darker());
         g.fillRect((GamePanel.GAME_WIDTH-width)/2, (GamePanel.GAME_HEIGHT-height)/2, width, height);
     }
     
