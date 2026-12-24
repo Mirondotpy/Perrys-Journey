@@ -9,7 +9,6 @@ Description: GamePanel class runs the main game loop.
 
 import java.awt.*;
 import java.awt.event.*;
-
 import javax.swing.*;
 
 public class GamePanel extends JPanel implements Runnable, KeyListener {
