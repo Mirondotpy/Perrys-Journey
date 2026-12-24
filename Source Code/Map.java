@@ -1,7 +1,7 @@
 /*
-Author: Miron
+Author: Miron Attard
 Date modified: 2026/12/23
-Description: Loads the world from a text tilemap and draws/collides with solid tiles.
+Description: Map class loads the world from a text tilemap, and handles collision code and map drawing.
 */
 
 import java.awt.*;
