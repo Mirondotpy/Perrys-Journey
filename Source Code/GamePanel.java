@@ -67,8 +67,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
 
     //call the draw methods in each class to update positions as things move
     public void draw(Graphics g){
-        perry.draw(g);
         map.draw(g, perry);
+        perry.draw(g);
     }
 
     // Called every frame from run, calls the move methods in the player and enemies

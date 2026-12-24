@@ -123,7 +123,7 @@ public class Player extends Rectangle {
         playerBounds.setLocation(x, y);
 
         // Handle collisions in the x direction with each nearby tile
-        for (Rectangle tile : map.nearbyTerrain(playerBounds)) {
+        for (Rectangle tile : map.nearbyCollidable(playerBounds)) {
             // Has a collision occured?
             if (playerBounds.intersects(tile)) {
                 // Does the previous position of the player overlap this tile vertically?
@@ -150,7 +150,7 @@ public class Player extends Rectangle {
         playerBounds.setLocation(x, y);
 
         // Handle collisions in the x direction with each nearby tile
-        for (Rectangle tile : map.nearbyTerrain(playerBounds)) {
+        for (Rectangle tile : map.nearbyCollidable(playerBounds)) {
             // Has a collision occured?
             if (playerBounds.intersects(tile)) {
                 // Set the player's y position to just touch the side of the tile based on the direction they're travelling
@@ -236,7 +236,7 @@ public class Player extends Rectangle {
         Rectangle standingBounds = new Rectangle(x, standingY, PLAYER_SIZE_NORMAL.width, PLAYER_SIZE_NORMAL.height);
 
         if (standingY >= 0) {
-            for (Rectangle tile : map.nearbyTerrain(standingBounds)) {
+            for (Rectangle tile : map.nearbyCollidable(standingBounds)) {
                 if (standingBounds.intersects(tile)) {
                     // If uncrouching would make the player intersect a tile, don't uncrouch
                     return;

@@ -4,23 +4,28 @@ Date modified: 2026/12/24
 Description: Tile enum stores different types of tiles with their properties.
 */
 
+import java.awt.*;
+
 // Enum structure and syntax from https://www.w3schools.com/java/java_enums.asp
 public enum Tile {
     // Define types of tile
-    TERRAIN('#', true, false),
-    WATER('~', false, true),
-    AIR(' ', false, false);
+    TERRAIN('#', true, false, Color.black),
+    WATER('~', false, true, Color.blue.brighter()),
+    AIR(' ', false, false, Color.white);
 
     // Define tile properties
-    private int code; // The tile's representation in the tilemap
+    private char code; // The tile's representation in the tilemap
     private boolean solid;
     private boolean liquid;
+    private Color colour; // Temporary, will be replaced with image later
 
     // Enum constructor from https://www.w3schools.com/java/java_enum_constructor.asp
-    private Tile(char code, boolean solid, boolean liquid) {
+    private Tile(char code, boolean solid, boolean liquid, Color colour) {
+        // End citation
         this.code = code;
         this.solid = solid;
         this.liquid = liquid;
+        this.colour = colour;
     }
 
     // Small getters to check solid and liquid states
@@ -30,6 +35,10 @@ public enum Tile {
 
     public boolean isLiquid() {
         return liquid;
+    }
+
+    public Color getColour() {
+        return colour;
     }
 
     public static Tile fromCode(char code) {
