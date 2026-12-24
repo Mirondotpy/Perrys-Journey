@@ -10,7 +10,7 @@ import java.awt.*;
 public enum Tile {
     // Define types of tile
     TERRAIN('#', true, false, Color.black),
-    WATER('~', false, true, Color.blue.brighter()),
+    WATER('~', false, true, Color.blue),
     AIR(' ', false, false, Color.white);
 
     // Define tile properties
@@ -28,7 +28,7 @@ public enum Tile {
         this.colour = colour;
     }
 
-    // Small getters to check solid and liquid states
+    // Small getters to check states
     public boolean isSolid() {
         return solid;
     }
