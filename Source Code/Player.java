@@ -18,8 +18,8 @@ public class Player extends Rectangle {
     private static final double CROUCH_ACCELERATION_MODIFIER = 0.5;
     private static final double JUMP_STRENGTH = 12;
     // Dimensions of Perry in different states
-    public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(25, 60);
-    public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(25, 30);
+    public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(24, 60); // Need to be even numbers for integer division by 2
+    public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(24, 30);
 
     public double yVelocity;
     public double xVelocity;
