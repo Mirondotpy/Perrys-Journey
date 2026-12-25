@@ -253,7 +253,7 @@ public class Player extends Rectangle {
 
     // Called from the GamePanel class, draws the player to the screen
     public void draw(Graphics g) {
-        g.setColor(Color.orange.darker());
+        g.setColor(Color.blue);
         g.fillRect((GamePanel.GAME_WIDTH-width)/2, (GamePanel.GAME_HEIGHT-height)/2, width, height);
     }
     

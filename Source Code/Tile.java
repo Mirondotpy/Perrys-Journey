@@ -11,6 +11,7 @@ public enum Tile {
     // Define types of tile
     TERRAIN('#', true, false, Color.black),
     WATER('~', false, true, Color.blue),
+    STARTPOINT('!', false, false, Color.green),
     AIR(' ', false, false, Color.white);
 
     // Define tile properties

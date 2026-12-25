@@ -14,6 +14,7 @@ public class Map {
     private Tile[][] tilemap;
     private int columns;
     private int rows;
+    private Point startPoint;
 
     public static final String COLLIDABLE = "collidable";
 
@@ -61,8 +62,20 @@ public class Map {
                     char tileCode = column < line.length() ? line.charAt(column) : ' ';
 
                     // Assign the tile based on the character at the corresponding location
-                    tilemap[row][column] = Tile.fromCode(tileCode);
+                    Tile tile = Tile.fromCode(tileCode);
+                    tilemap[row][column] = tile;
+
+                    if (tile == Tile.STARTPOINT) {
+                        if (startPoint != null) {
+                            throw new IllegalStateException("Tilemap contains more than one start point");
+                        }
+                        startPoint = new Point(column, row);
+                    }
                 }
+            }
+
+            if (startPoint == null) {
+                throw new IllegalStateException("Tilemap does not contain a start point");
             }
         }
 
@@ -80,6 +93,11 @@ public class Map {
 
     public int getWorldHeight() {
         return rows * TILE_SIZE;
+    }
+
+    // Returns the start point in tile coordinates
+    public Point getStartPoint() {
+        return new Point(startPoint);
     }
 
     // Draws the tiles which are in view of the camera to the screen
