@@ -11,7 +11,9 @@ public enum Tile {
     // Define types of tile
     TERRAIN('#', Type.SOLID, Color.black),
     WATER('~', Type.LIQUID, new Color(161, 217, 255)),
-    STARTPOINT('!', Type.PASSABLE, Color.green),
+    STARTPOINT('@', Type.PASSABLE, Color.green),
+    CHECKPOINT('!', Type.PASSABLE, Color.green),
+    VOID('v', Type.VOID, new Color(24, 24, 24)),
     AIR(' ', Type.PASSABLE, Color.white);
 
     // Define tile properties
@@ -19,7 +21,8 @@ public enum Tile {
     public enum Type{ // Collision behaviour
         SOLID,
         LIQUID,
-        PASSABLE
+        PASSABLE,
+        VOID
     };
     private Type type;
     private Color colour; // Temporary, will be replaced with image later

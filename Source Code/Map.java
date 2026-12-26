@@ -98,6 +98,26 @@ public class Map {
         return new Point(startPoint);
     }
 
+    // Returns the coordinates of a start/checkpoint tile overlapping bounds.
+    public Point getSpawnPointTouching(Rectangle bounds) {
+        // Find the tile coordinates of the bounds
+        int startColumn = Math.max(0, bounds.x / TILE_SIZE);
+        int endColumn = Math.min(columns - 1, (bounds.x + bounds.width - 1) / TILE_SIZE);
+        int startRow = Math.max(0, bounds.y / TILE_SIZE);
+        int endRow = Math.min(rows - 1, (bounds.y + bounds.height - 1) / TILE_SIZE);
+
+        // Return the first spawn point that is found
+        for (int row = startRow; row <= endRow; row++) {
+            for (int column = startColumn; column <= endColumn; column++) {
+                Tile tile = tilemap[row][column];
+                if (tile == Tile.STARTPOINT || tile == Tile.CHECKPOINT) {
+                    return new Point(column, row);
+                }
+            }
+        }
+        return null;
+    }
+
     // Draws the tiles which are in view of the camera to the screen
     public void draw(Graphics g, Player player) {
         // Define the top left corner of the screen in relation to the world origin
@@ -154,6 +174,18 @@ public class Map {
         Rectangle legs = new Rectangle(player.x, player.y + player.height/2, player.width, player.height/2);
         for (Rectangle tile : nearbyTileBoxes(legs, Tile.Type.LIQUID)) {
             if (legs.intersects(tile)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Checks whether the player is in the void
+    public boolean isInVoid(Player player) {
+        // Create a hitbox for the player's head: the top of the hitbox
+        Rectangle head = new Rectangle(player.x, player.y - 2, player.width, 2);
+        for (Rectangle tile : nearbyTileBoxes(head, Tile.Type.VOID)) {
+            if (head.intersects(tile)) {
                 return true;
             }
         }

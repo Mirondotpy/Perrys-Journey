@@ -31,11 +31,10 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
 
     public GamePanel(){
         map = new Map(); // Create the map before determining the player's spawn point
-        Point startPoint = map.getStartPoint();
-        int spawnXPixels = startPoint.x * Map.TILE_SIZE + (Map.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
-        int spawnYPixels = startPoint.y * Map.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.height;
 
-        perry = new Player(spawnXPixels, spawnYPixels);
+        perry = new Player(0,0);
+        perry.setSpawnPoint(map.getStartPoint());
+        perry.respawn();
 
         this.setFocusable(true); // Make everything in this class appear on the screen
         this.addKeyListener(this); // Start listening for keyboard input
@@ -84,8 +83,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public void run(){
         // These make sure that the frame rate is clamped at 60 fps
         long lastTime = System.nanoTime();
-        double amountOfTicks = 60;
-        double ns = 1000000000/amountOfTicks;
+        double ticksPerSecond = 60;
+        double ns = 1000000000/ticksPerSecond;
         double delta = 0;
         long now;
 

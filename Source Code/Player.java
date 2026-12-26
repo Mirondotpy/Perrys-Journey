@@ -19,13 +19,17 @@ public class Player extends Rectangle {
     private static final double JUMP_STRENGTH = 12;
     // 50% jump strength and acceleration underwater
     private static final double SWIM_MODIFIER = 0.5;
+    // 6 frames of coyote time, or 0.1 s
+    private static final int COYOTE_FRAMES = 6;
+
     // Dimensions of Perry in different states
     public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(24, 60); // Need to be even numbers for integer division by 2
-    public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(24, 30);
+    public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(24, 28);
 
+    // Player velocity
     public double yVelocity;
     public double xVelocity;
-    // Saves the fractional components of the paddle's position
+    // Saves the fractional components of the player's position
     private double yRemainder = 0;
     private double xRemainder = 0;
     // Saves the previous position of the player for use in collision detection
@@ -42,10 +46,14 @@ public class Player extends Rectangle {
     private boolean canJump = true;
     private boolean hasDoubleJump = false;
     private boolean canDoubleJump = false;
+    private int coyoteFrames = COYOTE_FRAMES;
 
     // Player states
     private boolean isCrouching = false;
     private boolean isSwimming = false;
+
+    // Player spawn
+    private Point spawnPoint = new Point(0,0);
 
     // Constructor creates Perry some location with given dimensions
     public Player(int x, int y){
@@ -113,28 +121,6 @@ public class Player extends Rectangle {
 
         Rectangle playerBounds = new Rectangle(x, y, width, height); // Define the player's bounding box
 
-        // Quick checks for if the player collides with the sides of the screen - shouldn't happen in a cave world
-        if (x < 0) {
-            x = 0;
-            xVelocity = 0;
-        }
-        if (x + width > map.getWorldWidth()) {
-            x = map.getWorldWidth() - width;
-            xVelocity = 0;
-        }
-        if (y < 0) {
-            y = 0;
-            yVelocity = 0;
-        }
-        if (y + height > map.getWorldHeight()) {
-            y = map.getWorldHeight() - height;
-            yVelocity = 0;
-            inAir = false;
-        }
-
-        // Update the position of the player bounds rectangle
-        playerBounds.setLocation(x, y);
-
         // Handle collisions in the x direction with each nearby tile
         for (Rectangle tile : map.nearbyTileBoxes(playerBounds, Tile.Type.SOLID)) {
             // Has a collision occured?
@@ -159,7 +145,7 @@ public class Player extends Rectangle {
             }
         }
 
-        // Handle collisions in the x direction with each nearby tile
+        // Handle collisions in the y direction with each nearby tile
         for (Rectangle tile : map.nearbyTileBoxes(playerBounds, Tile.Type.SOLID)) {
             // Has a collision occured?
             if (playerBounds.intersects(tile)) {
@@ -190,6 +176,44 @@ public class Player extends Rectangle {
         if (isCrouching && !movementKeys[KeyEvent.VK_SHIFT]) {
             tryToUncrouch(map);
         }
+
+        // Update coyote time
+        if (!inAir && !isSwimming) {
+            coyoteFrames = COYOTE_FRAMES;
+        } else if (coyoteFrames > 0) {
+            coyoteFrames--;
+        }
+
+        // Quick checks for if the player collides with the sides of the screen - shouldn't happen in a cave world
+        if (x < 0) {
+            x = 0;
+            xVelocity = 0;
+        }
+        if (x + width > map.getWorldWidth()) {
+            x = map.getWorldWidth() - width;
+            xVelocity = 0;
+        }
+        if (y < 0) {
+            y = 0;
+            yVelocity = 0;
+        }
+        if (y + height > map.getWorldHeight()) {
+            y = map.getWorldHeight() - height;
+            yVelocity = 0;
+            inAir = false;
+            respawn(); // Player fell out of the world, respawn them
+        }
+
+        // Set spawn point to any checkpoint tile that's touching the player
+        Point touchedSpawnPoint = map.getSpawnPointTouching(playerBounds);
+        if (touchedSpawnPoint != null) {
+            setSpawnPoint(touchedSpawnPoint);
+        }
+
+        // Respawn the player if touching void
+        if (map.isInVoid(this)) {
+            respawn();
+        }
     }
 
     // Called from GamePanel, moves player based on input (key presses)
@@ -212,32 +236,30 @@ public class Player extends Rectangle {
         } else {
             xAcceleration *= X_ACCELERATION_LAND;
         }
-        
         if (isCrouching) {
             xAcceleration *= CROUCH_ACCELERATION_MODIFIER;
         }
         xVelocity += xAcceleration;
 
-        if (inAir) {
-            // If player has double jump ability and condition is right, perform a double jump on W press
-            if (movementKeys[KeyEvent.VK_W] && hasDoubleJump && canDoubleJump && canJump && !isSwimming) {
-                yVelocity = -JUMP_STRENGTH;
-                canDoubleJump = false; // Can't double jump again ground is hit
-                canJump = false; // Can't jump again until W is released
+        // Jump on W press unless current press was already used to jump
+        // Allow coyote frames instead of grounded condition
+        if (movementKeys[KeyEvent.VK_W] && canJump && (!inAir || coyoteFrames > 0)) {
+            yAcceleration = -JUMP_STRENGTH;
+            if (isSwimming) {
+                yAcceleration *= SWIM_MODIFIER;
             }
+            yVelocity = yAcceleration; // A jump sets velocity instead of subtracting
+
+            inAir = true;
+            canJump = false; // Can't jump again until W is released
+            coyoteFrames = 0; // Jump has happened, prevent double-jumping with coyote time
         }
-        else {
-            // Jump on W press unless current press was already used to jump
-            if (movementKeys[KeyEvent.VK_W] && canJump) {
-                yAcceleration = JUMP_STRENGTH;
-                if (isSwimming) {
-                    yAcceleration *= SWIM_MODIFIER;
-                }
-                yVelocity -= yAcceleration;
-                
-                inAir = true;
-                canJump = false; // Can't jump again until W is released
-            }
+
+        // If player has double jump ability and condition is right, perform a double jump on W press
+        if (movementKeys[KeyEvent.VK_W] && coyoteFrames == 0 && inAir && hasDoubleJump && canDoubleJump && canJump && !isSwimming) {
+            yVelocity = -JUMP_STRENGTH;
+            canDoubleJump = false; // Can't double jump again ground is hit
+            canJump = false; // Can't jump again until W is released
         }
 
         if (isSwimming) {
@@ -295,5 +317,20 @@ public class Player extends Rectangle {
     // Called when the double jump ability is gained
     public void activateDoubleJump() {
         hasDoubleJump = true;
+    }
+
+    public void respawn() {
+        int spawnXPixels = spawnPoint.x * Map.TILE_SIZE + (Map.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
+        int spawnYPixels = spawnPoint.y * Map.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.height;
+
+        x = spawnXPixels;
+        y = spawnYPixels;
+
+        xVelocity = 0;
+        yVelocity = 0;
+    }
+
+    public void setSpawnPoint(Point p) {
+        spawnPoint = new Point(p);
     }
 }
