@@ -36,7 +36,7 @@ public class Player extends Rectangle {
     private boolean[] movementKeys = new boolean[256];
     
     // Flag for in air
-    private boolean inAir = true;    
+    private boolean inAir = true;
 
     // Jump stuff
     private boolean canJump = true;
@@ -104,7 +104,7 @@ public class Player extends Rectangle {
         }
         else {
             yVelocity *= GamePanel.LAND_DRAG; // Apply drag on both axes
-            xVelocity *= GamePanel.LAND_DRAG;
+            xVelocity *= GamePanel.LAND_DRAG; // Y is only used when swimming
         }
     }
     
