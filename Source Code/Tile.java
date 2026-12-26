@@ -10,7 +10,7 @@ import java.awt.*;
 public enum Tile {
     // Define types of tile
     TERRAIN('#', true, false, Color.black),
-    WATER('~', false, true, Color.blue),
+    WATER('~', false, true, new Color(161, 217, 255)),
     STARTPOINT('!', false, false, Color.green),
     AIR(' ', false, false, Color.white);
 

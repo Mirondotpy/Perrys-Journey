@@ -16,8 +16,6 @@ public class Map {
     private int rows;
     private Point startPoint;
 
-    public static final String COLLIDABLE = "collidable";
-
     public Map() {
         loadTilemap(); // Populate the tilemap with the data in the file 
     }
