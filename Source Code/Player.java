@@ -17,6 +17,8 @@ public class Player extends Rectangle {
     // 50% acceleration when crouching
     private static final double CROUCH_ACCELERATION_MODIFIER = 0.5;
     private static final double JUMP_STRENGTH = 12;
+    // 50% jump strength and acceleration underwater
+    private static final double SWIM_MODIFIER = 0.5;
     // Dimensions of Perry in different states
     public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(24, 60); // Need to be even numbers for integer division by 2
     public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(24, 30);
@@ -34,13 +36,16 @@ public class Player extends Rectangle {
     private boolean[] movementKeys = new boolean[256];
     
     // Flag for in air
-    private boolean inAir = true;
+    private boolean inAir = true;    
 
     // Jump stuff
     private boolean canJump = true;
     private boolean hasDoubleJump = false;
     private boolean canDoubleJump = false;
+
+    // Player states
     private boolean isCrouching = false;
+    private boolean isSwimming = false;
 
     // Constructor creates Perry some location with given dimensions
     public Player(int x, int y){
@@ -66,7 +71,7 @@ public class Player extends Rectangle {
 
     }
 
-    // Called from GamePanel, updates the current location of the ball based on gravity and key presses
+    // Called from GamePanel, updates the current location of the ball based on gravity and water
     public void move() {
         // Record the previous position
         previousX = x;
@@ -84,14 +89,22 @@ public class Player extends Rectangle {
         xRemainder -= xMovement;
         yRemainder -= yMovement;
 
-        if (inAir) {
-            yVelocity += GamePanel.GRAVITY; // Apply gravity in air
-
+        // Apply gravity
+        if (isSwimming) {
+            yVelocity += GamePanel.GRAVITY * SWIM_MODIFIER;
+        }
+        else {
+            yVelocity += GamePanel.GRAVITY;
+        }
+        
+        // Only use air physics if not swimming
+        if (inAir && !isSwimming) {
             yVelocity *= GamePanel.AIR_DRAG; // Apply drag on both axes
             xVelocity *= GamePanel.AIR_DRAG;
         }
         else {
-            xVelocity *= GamePanel.LAND_DRAG; // We don't need to apply vertical drag on land, just horizontal
+            yVelocity *= GamePanel.LAND_DRAG; // Apply drag on both axes
+            xVelocity *= GamePanel.LAND_DRAG;
         }
     }
     
@@ -123,7 +136,7 @@ public class Player extends Rectangle {
         playerBounds.setLocation(x, y);
 
         // Handle collisions in the x direction with each nearby tile
-        for (Rectangle tile : map.nearbyCollidable(playerBounds)) {
+        for (Rectangle tile : map.nearbyTileBoxes(playerBounds, Tile.Type.SOLID)) {
             // Has a collision occured?
             if (playerBounds.intersects(tile)) {
                 // Does the previous position of the player overlap this tile vertically?
@@ -146,11 +159,8 @@ public class Player extends Rectangle {
             }
         }
 
-        // Update the position of the player bounds rectangle
-        playerBounds.setLocation(x, y);
-
         // Handle collisions in the x direction with each nearby tile
-        for (Rectangle tile : map.nearbyCollidable(playerBounds)) {
+        for (Rectangle tile : map.nearbyTileBoxes(playerBounds, Tile.Type.SOLID)) {
             // Has a collision occured?
             if (playerBounds.intersects(tile)) {
                 // Set the player's y position to just touch the side of the tile based on the direction they're travelling
@@ -171,6 +181,8 @@ public class Player extends Rectangle {
             }
         }
 
+        // Check whether Perry is in water and set swimming status accordingly
+        isSwimming = map.isInLiquid(this);
         // Check whether Perry is standing on terrain and set inAir status accordingly
         inAir = !map.isStandingOnTerrain(this);
 
@@ -180,42 +192,65 @@ public class Player extends Rectangle {
         }
     }
 
-    // Called from GamePanel, moves based on player input
+    // Called from GamePanel, moves player based on input (key presses)
     public void handlePlayerInput() {
+        // Stores amount to change velocity by for easy modification
+        double yAcceleration;
+        double xAcceleration;
         // -1 if left control, 1 if right control, 0 if none or both
         int leftRightKeys = (movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0);
+        // -1 if crouch, 1 if jump, 0 if none or both. Exclusively used for swimming 
+        int upDownSwimming = (movementKeys[KeyEvent.VK_W] ? 1 : 0) - (movementKeys[KeyEvent.VK_SHIFT] ? 1 : 0);
+
+        // Accelerate in the x direction based on key input and conditions
+        xAcceleration = leftRightKeys;
+        if (isSwimming) {
+            xAcceleration *= SWIM_MODIFIER;
+        }
+        if (inAir && !isSwimming) {
+            xAcceleration *= X_ACCELERATION_AIR;
+        } else {
+            xAcceleration *= X_ACCELERATION_LAND;
+        }
+        
+        if (isCrouching) {
+            xAcceleration *= CROUCH_ACCELERATION_MODIFIER;
+        }
+        xVelocity += xAcceleration;
 
         if (inAir) {
-            // Accelerate in the x direction based on key input using air acceleration
-            if (isCrouching) {
-                xVelocity += (X_ACCELERATION_AIR * CROUCH_ACCELERATION_MODIFIER * leftRightKeys);
-            }
-            else {
-                xVelocity += (X_ACCELERATION_AIR * leftRightKeys);
-            }
-
             // If player has double jump ability and condition is right, perform a double jump on W press
-            if (movementKeys[KeyEvent.VK_W] && hasDoubleJump && canDoubleJump && canJump) {
+            if (movementKeys[KeyEvent.VK_W] && hasDoubleJump && canDoubleJump && canJump && !isSwimming) {
                 yVelocity = -JUMP_STRENGTH;
                 canDoubleJump = false; // Can't double jump again ground is hit
                 canJump = false; // Can't jump again until W is released
             }
         }
         else {
-            // Accelerate in the x direction based on key input using land acceleration
-            if (isCrouching) {
-                xVelocity += (X_ACCELERATION_LAND * CROUCH_ACCELERATION_MODIFIER * leftRightKeys);
-            }
-            else {
-                xVelocity += (X_ACCELERATION_LAND * leftRightKeys);
-            }
-
             // Jump on W press unless current press was already used to jump
             if (movementKeys[KeyEvent.VK_W] && canJump) {
-                yVelocity = -JUMP_STRENGTH;
+                yAcceleration = JUMP_STRENGTH;
+                if (isSwimming) {
+                    yAcceleration *= SWIM_MODIFIER;
+                }
+                yVelocity -= yAcceleration;
+                
                 inAir = true;
                 canJump = false; // Can't jump again until W is released
             }
+        }
+
+        if (isSwimming) {
+            // Use x acceleration on land for vertical acceleration while swimming
+            yAcceleration = upDownSwimming * X_ACCELERATION_LAND;
+            if (isCrouching) {
+                yAcceleration *= SWIM_MODIFIER; // Prevents crouching from dropping too fast
+            }
+            yVelocity -= yAcceleration;
+
+            if (canDoubleJump) {
+                canDoubleJump = false; // Can't double jump right out of water
+            }   
         }
 
         if (!movementKeys[KeyEvent.VK_W] && !canJump) {
@@ -236,7 +271,7 @@ public class Player extends Rectangle {
         Rectangle standingBounds = new Rectangle(x, standingY, PLAYER_SIZE_NORMAL.width, PLAYER_SIZE_NORMAL.height);
 
         if (standingY >= 0) {
-            for (Rectangle tile : map.nearbyCollidable(standingBounds)) {
+            for (Rectangle tile : map.nearbyTileBoxes(standingBounds, Tile.Type.SOLID)) {
                 if (standingBounds.intersects(tile)) {
                     // If uncrouching would make the player intersect a tile, don't uncrouch
                     return;

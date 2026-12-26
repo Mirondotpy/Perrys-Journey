@@ -40,7 +40,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
         this.setFocusable(true); // Make everything in this class appear on the screen
         this.addKeyListener(this); // Start listening for keyboard input
 
-        //add the MousePressed method from the MouseAdapter - by doing this we can listen for mouse input. We do this differently from the KeyListener because MouseAdapter has SEVEN mandatory methods - we only need one of them, and we don't want to make 6 empty methods
+        // I'm making the mouse listener here to avoid making many empty overridden methods
         addMouseListener(new MouseAdapter() {
             public void mousePressed(MouseEvent e) {
                 perry.mousePressed(e);
@@ -48,7 +48,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
         });
         this.setPreferredSize(new Dimension(GAME_WIDTH, GAME_HEIGHT));
 
-        //make this class run at the same time as other classes (without this each class would "pause" while another class runs). By using threading we can remove lag, and also allows us to do features like display timers in real time!
+        // Use threading to make the game run more smoothly - this class runs independently of the others
         gameThread = new Thread(this);
         gameThread.start();
     }

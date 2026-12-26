@@ -9,33 +9,32 @@ import java.awt.*;
 // Enum structure and syntax from https://www.w3schools.com/java/java_enums.asp
 public enum Tile {
     // Define types of tile
-    TERRAIN('#', true, false, Color.black),
-    WATER('~', false, true, new Color(161, 217, 255)),
-    STARTPOINT('!', false, false, Color.green),
-    AIR(' ', false, false, Color.white);
+    TERRAIN('#', Type.SOLID, Color.black),
+    WATER('~', Type.LIQUID, new Color(161, 217, 255)),
+    STARTPOINT('!', Type.PASSABLE, Color.green),
+    AIR(' ', Type.PASSABLE, Color.white);
 
     // Define tile properties
     private char code; // The tile's representation in the tilemap
-    private boolean solid;
-    private boolean liquid;
+    public enum Type{ // Collision behaviour
+        SOLID,
+        LIQUID,
+        PASSABLE
+    };
+    private Type type;
     private Color colour; // Temporary, will be replaced with image later
 
     // Enum constructor from https://www.w3schools.com/java/java_enum_constructor.asp
-    private Tile(char code, boolean solid, boolean liquid, Color colour) {
+    private Tile(char code, Type type, Color colour) {
         // End citation
         this.code = code;
-        this.solid = solid;
-        this.liquid = liquid;
+        this.type = type;
         this.colour = colour;
     }
 
     // Small getters to check states
-    public boolean isSolid() {
-        return solid;
-    }
-
-    public boolean isLiquid() {
-        return liquid;
+    public Type getType() {
+        return type;
     }
 
     public Color getColour() {

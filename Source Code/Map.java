@@ -115,6 +115,10 @@ public class Map {
         // Keep track of the current tile for accessing properties
         Tile currentTile;
 
+        // Keep track of the current tile's location on the screen
+        int screenX;
+        int screenY;
+
         // Iterate over all tiles in the viewport
         for (int row = startRow; row <= endRow; row++) {
             for (int column = startColumn; column <= endColumn; column++) {
@@ -122,8 +126,8 @@ public class Map {
                 currentTile = tilemap[row][column];
                 
                 // Find the location of the current tile on the screen
-                int screenX = column * TILE_SIZE - topLeft.x;
-                int screenY = row * TILE_SIZE - topLeft.y;
+                screenX = column * TILE_SIZE - topLeft.x;
+                screenY = row * TILE_SIZE - topLeft.y;
 
                 // Set the graphics colour to the tile's colour, and draw it to the screen
                 g.setColor(currentTile.getColour());
@@ -134,9 +138,9 @@ public class Map {
 
     // Checks whether the player is standing on a collidable tile
     public boolean isStandingOnTerrain(Player player) {
-        // Create a hitbox for Perry's feet, starting at the bottom of the hitbox and going down 2 pixels
+        // Create a hitbox for the player's feet, starting at the bottom of the hitbox and going down 2 pixels
         Rectangle feet = new Rectangle(player.x, player.y + player.height, player.width, 2);
-        for (Rectangle tile : nearbyCollidable(feet)) {
+        for (Rectangle tile : nearbyTileBoxes(feet, Tile.Type.SOLID)) {
             if (feet.intersects(tile)) {
                 return true;
             }
@@ -144,8 +148,20 @@ public class Map {
         return false;
     }
 
+    // Checks whether the player is standing in a liquid
+    public boolean isInLiquid(Player player) {
+        // Create a hitbox for the player's legs: the bottom half of the hitbox
+        Rectangle legs = new Rectangle(player.x, player.y + player.height/2, player.width, player.height/2);
+        for (Rectangle tile : nearbyTileBoxes(legs, Tile.Type.LIQUID)) {
+            if (legs.intersects(tile)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Returns an array containing the hitboxes of all collidable tiles near a specified Rectangle
-    public Rectangle[] nearbyCollidable(Rectangle bounds) {
+    public Rectangle[] nearbyTileBoxes(Rectangle bounds, Tile.Type type) {
         // Define the bounds to check, rounding up in every direction to check past the bounds
         int startColumn = Math.max(0, bounds.x / TILE_SIZE - 1);
         int endColumn = Math.min(columns - 1, (bounds.x + bounds.width) / TILE_SIZE + 1);
@@ -157,8 +173,8 @@ public class Map {
         for (int row = startRow; row <= endRow; row++) {
             for (int column = startColumn; column <= endColumn; column++) {
                 
-                // Only add the tile if it's solid
-                if (tilemap[row][column].isSolid()) {
+                // Only add the tile if it matches the given type
+                if (tilemap[row][column].getType() == type) {
                     terrain.add(new Rectangle(column * TILE_SIZE, row * TILE_SIZE,
                         TILE_SIZE, TILE_SIZE));
                 }
