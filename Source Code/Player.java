@@ -20,8 +20,8 @@ public class Player extends Rectangle {
     // 50% jump strength and acceleration underwater
     private static final double SWIM_MODIFIER = 0.5;
     // Dimensions of Perry in different states
-    public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(24, 60); // Need to be even numbers for integer division by 2
-    public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(24, 30);
+    public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(24, 58); // Need to be even numbers for integer division by 2
+    public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(24, 28);
 
     public double yVelocity;
     public double xVelocity;
@@ -113,28 +113,6 @@ public class Player extends Rectangle {
 
         Rectangle playerBounds = new Rectangle(x, y, width, height); // Define the player's bounding box
 
-        // Quick checks for if the player collides with the sides of the screen - shouldn't happen in a cave world
-        if (x < 0) {
-            x = 0;
-            xVelocity = 0;
-        }
-        if (x + width > map.getWorldWidth()) {
-            x = map.getWorldWidth() - width;
-            xVelocity = 0;
-        }
-        if (y < 0) {
-            y = 0;
-            yVelocity = 0;
-        }
-        if (y + height > map.getWorldHeight()) {
-            y = map.getWorldHeight() - height;
-            yVelocity = 0;
-            inAir = false;
-        }
-
-        // Update the position of the player bounds rectangle
-        playerBounds.setLocation(x, y);
-
         // Handle collisions in the x direction with each nearby tile
         for (Rectangle tile : map.nearbyTileBoxes(playerBounds, Tile.Type.SOLID)) {
             // Has a collision occured?
@@ -159,7 +137,7 @@ public class Player extends Rectangle {
             }
         }
 
-        // Handle collisions in the x direction with each nearby tile
+        // Handle collisions in the y direction with each nearby tile
         for (Rectangle tile : map.nearbyTileBoxes(playerBounds, Tile.Type.SOLID)) {
             // Has a collision occured?
             if (playerBounds.intersects(tile)) {
@@ -189,6 +167,25 @@ public class Player extends Rectangle {
         // A blocked uncrouch should be retried as soon as the player has room.
         if (isCrouching && !movementKeys[KeyEvent.VK_SHIFT]) {
             tryToUncrouch(map);
+        }
+
+        // Quick checks for if the player collides with the sides of the screen - shouldn't happen in a cave world
+        if (x < 0) {
+            x = 0;
+            xVelocity = 0;
+        }
+        if (x + width > map.getWorldWidth()) {
+            x = map.getWorldWidth() - width;
+            xVelocity = 0;
+        }
+        if (y < 0) {
+            y = 0;
+            yVelocity = 0;
+        }
+        if (y + height > map.getWorldHeight()) {
+            y = map.getWorldHeight() - height;
+            yVelocity = 0;
+            inAir = false;
         }
     }
 
