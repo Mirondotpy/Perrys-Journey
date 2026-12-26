@@ -180,6 +180,18 @@ public class Map {
         return false;
     }
 
+    // Checks whether the player is in the void
+    public boolean isInVoid(Player player) {
+        // Create a hitbox for the player's head: the top of the hitbox
+        Rectangle head = new Rectangle(player.x, player.y - 2, player.width, 2);
+        for (Rectangle tile : nearbyTileBoxes(head, Tile.Type.VOID)) {
+            if (head.intersects(tile)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Returns an array containing the hitboxes of all collidable tiles near a specified Rectangle
     public Rectangle[] nearbyTileBoxes(Rectangle bounds, Tile.Type type) {
         // Define the bounds to check, rounding up in every direction to check past the bounds

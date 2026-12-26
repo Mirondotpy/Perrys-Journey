@@ -209,6 +209,11 @@ public class Player extends Rectangle {
         if (touchedSpawnPoint != null) {
             setSpawnPoint(touchedSpawnPoint);
         }
+
+        // Respawn the player if touching void
+        if (map.isInVoid(this)) {
+            respawn();
+        }
     }
 
     // Called from GamePanel, moves player based on input (key presses)
