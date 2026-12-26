@@ -122,7 +122,7 @@ public class Player extends Rectangle {
             if (playerBounds.intersects(tile)) {
                 // Does the previous position of the player overlap this tile vertically?
                 // This makes sure that horizontal collisions aren't activated when falling on the floor
-                if (previousY + this.height >= tile.y && previousY <= tile.y + tile.height) {
+                if (previousY + this.height > tile.y && previousY < tile.y + tile.height) {
                     // Set the player's x position to just touch the side of the tile based on the direction they're travelling
                     if (previousX + this.width <= tile.x) { // Moving right
                         x = tile.x - this.width;
