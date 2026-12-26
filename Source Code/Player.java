@@ -21,13 +21,15 @@ public class Player extends Rectangle {
     private static final double SWIM_MODIFIER = 0.5;
     // 6 frames of coyote time, or 0.1 s
     private static final int COYOTE_FRAMES = 6;
+
     // Dimensions of Perry in different states
     public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(24, 60); // Need to be even numbers for integer division by 2
     public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(24, 28);
 
+    // Player velocity
     public double yVelocity;
     public double xVelocity;
-    // Saves the fractional components of the paddle's position
+    // Saves the fractional components of the player's position
     private double yRemainder = 0;
     private double xRemainder = 0;
     // Saves the previous position of the player for use in collision detection
@@ -49,6 +51,9 @@ public class Player extends Rectangle {
     // Player states
     private boolean isCrouching = false;
     private boolean isSwimming = false;
+
+    // Player spawn
+    private Point spawnPoint = new Point(0,0);
 
     // Constructor creates Perry some location with given dimensions
     public Player(int x, int y){
@@ -196,6 +201,13 @@ public class Player extends Rectangle {
             y = map.getWorldHeight() - height;
             yVelocity = 0;
             inAir = false;
+            respawn(); // Player fell out of the world, respawn them
+        }
+
+        // Set spawn point to any checkpoint tile that's touching the player
+        Point touchedSpawnPoint = map.getSpawnPointTouching(playerBounds);
+        if (touchedSpawnPoint != null) {
+            setSpawnPoint(touchedSpawnPoint);
         }
     }
 
@@ -300,5 +312,20 @@ public class Player extends Rectangle {
     // Called when the double jump ability is gained
     public void activateDoubleJump() {
         hasDoubleJump = true;
+    }
+
+    public void respawn() {
+        int spawnXPixels = spawnPoint.x * Map.TILE_SIZE + (Map.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
+        int spawnYPixels = spawnPoint.y * Map.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.height;
+
+        x = spawnXPixels;
+        y = spawnYPixels;
+
+        xVelocity = 0;
+        yVelocity = 0;
+    }
+
+    public void setSpawnPoint(Point p) {
+        spawnPoint = new Point(p);
     }
 }

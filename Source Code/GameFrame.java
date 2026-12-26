@@ -5,6 +5,8 @@ Description: GameFrame creates the game window and runs the constructor in GameP
     Child of JFrame to create the frame.
 */ 
 
+import java.awt.Color;
+
 import javax.swing.*;
 
 public class GameFrame extends JFrame {
@@ -30,6 +32,8 @@ public class GameFrame extends JFrame {
         getContentPane().removeAll();
 
         GamePanel gamePanel = new GamePanel();
+        gamePanel.setOpaque(true);
+        gamePanel.setBackground(Color.black); // Black background for game
         this.add(gamePanel);
 
         this.revalidate();

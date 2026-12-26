@@ -98,6 +98,26 @@ public class Map {
         return new Point(startPoint);
     }
 
+    // Returns the coordinates of a start/checkpoint tile overlapping bounds.
+    public Point getSpawnPointTouching(Rectangle bounds) {
+        // Find the tile coordinates of the bounds
+        int startColumn = Math.max(0, bounds.x / TILE_SIZE);
+        int endColumn = Math.min(columns - 1, (bounds.x + bounds.width - 1) / TILE_SIZE);
+        int startRow = Math.max(0, bounds.y / TILE_SIZE);
+        int endRow = Math.min(rows - 1, (bounds.y + bounds.height - 1) / TILE_SIZE);
+
+        // Return the first spawn point that is found
+        for (int row = startRow; row <= endRow; row++) {
+            for (int column = startColumn; column <= endColumn; column++) {
+                Tile tile = tilemap[row][column];
+                if (tile == Tile.STARTPOINT || tile == Tile.CHECKPOINT) {
+                    return new Point(column, row);
+                }
+            }
+        }
+        return null;
+    }
+
     // Draws the tiles which are in view of the camera to the screen
     public void draw(Graphics g, Player player) {
         // Define the top left corner of the screen in relation to the world origin
