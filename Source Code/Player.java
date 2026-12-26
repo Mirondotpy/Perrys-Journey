@@ -19,8 +19,10 @@ public class Player extends Rectangle {
     private static final double JUMP_STRENGTH = 12;
     // 50% jump strength and acceleration underwater
     private static final double SWIM_MODIFIER = 0.5;
+    // 6 frames of coyote time, or 0.1 s
+    private static final int COYOTE_FRAMES = 6;
     // Dimensions of Perry in different states
-    public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(24, 58); // Need to be even numbers for integer division by 2
+    public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(24, 60); // Need to be even numbers for integer division by 2
     public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(24, 28);
 
     public double yVelocity;
@@ -42,6 +44,7 @@ public class Player extends Rectangle {
     private boolean canJump = true;
     private boolean hasDoubleJump = false;
     private boolean canDoubleJump = false;
+    private int coyoteFrames = COYOTE_FRAMES;
 
     // Player states
     private boolean isCrouching = false;
@@ -119,7 +122,7 @@ public class Player extends Rectangle {
             if (playerBounds.intersects(tile)) {
                 // Does the previous position of the player overlap this tile vertically?
                 // This makes sure that horizontal collisions aren't activated when falling on the floor
-                if (previousY + this.height > tile.y && previousY < tile.y + tile.height) {
+                if (previousY + this.height >= tile.y && previousY <= tile.y + tile.height) {
                     // Set the player's x position to just touch the side of the tile based on the direction they're travelling
                     if (previousX + this.width <= tile.x) { // Moving right
                         x = tile.x - this.width;
@@ -169,6 +172,13 @@ public class Player extends Rectangle {
             tryToUncrouch(map);
         }
 
+        // Update coyote time
+        if (!inAir && !isSwimming) {
+            coyoteFrames = COYOTE_FRAMES;
+        } else if (coyoteFrames > 0) {
+            coyoteFrames--;
+        }
+
         // Quick checks for if the player collides with the sides of the screen - shouldn't happen in a cave world
         if (x < 0) {
             x = 0;
@@ -209,32 +219,30 @@ public class Player extends Rectangle {
         } else {
             xAcceleration *= X_ACCELERATION_LAND;
         }
-        
         if (isCrouching) {
             xAcceleration *= CROUCH_ACCELERATION_MODIFIER;
         }
         xVelocity += xAcceleration;
 
-        if (inAir) {
-            // If player has double jump ability and condition is right, perform a double jump on W press
-            if (movementKeys[KeyEvent.VK_W] && hasDoubleJump && canDoubleJump && canJump && !isSwimming) {
-                yVelocity = -JUMP_STRENGTH;
-                canDoubleJump = false; // Can't double jump again ground is hit
-                canJump = false; // Can't jump again until W is released
+        // Jump on W press unless current press was already used to jump
+        // Allow coyote frames instead of grounded condition
+        if (movementKeys[KeyEvent.VK_W] && canJump && (!inAir || coyoteFrames > 0)) {
+            yAcceleration = -JUMP_STRENGTH;
+            if (isSwimming) {
+                yAcceleration *= SWIM_MODIFIER;
             }
+            yVelocity = yAcceleration; // A jump sets velocity instead of subtracting
+
+            inAir = true;
+            canJump = false; // Can't jump again until W is released
+            coyoteFrames = 0; // Jump has happened, prevent double-jumping with coyote time
         }
-        else {
-            // Jump on W press unless current press was already used to jump
-            if (movementKeys[KeyEvent.VK_W] && canJump) {
-                yAcceleration = JUMP_STRENGTH;
-                if (isSwimming) {
-                    yAcceleration *= SWIM_MODIFIER;
-                }
-                yVelocity -= yAcceleration;
-                
-                inAir = true;
-                canJump = false; // Can't jump again until W is released
-            }
+
+        // If player has double jump ability and condition is right, perform a double jump on W press
+        if (movementKeys[KeyEvent.VK_W] && coyoteFrames == 0 && inAir && hasDoubleJump && canDoubleJump && canJump && !isSwimming) {
+            yVelocity = -JUMP_STRENGTH;
+            canDoubleJump = false; // Can't double jump again ground is hit
+            canJump = false; // Can't jump again until W is released
         }
 
         if (isSwimming) {
