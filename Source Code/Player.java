@@ -44,7 +44,7 @@ public class Player extends Rectangle {
 
     // Jump stuff
     private boolean canJump = true;
-    private boolean hasDoubleJump = false;
+    private boolean hasDoubleJump = true;
     private boolean canDoubleJump = false;
     private int coyoteFrames = COYOTE_FRAMES;
 
@@ -258,6 +258,9 @@ public class Player extends Rectangle {
         // If player has double jump ability and condition is right, perform a double jump on W press
         if (movementKeys[KeyEvent.VK_W] && coyoteFrames == 0 && inAir && hasDoubleJump && canDoubleJump && canJump && !isSwimming) {
             yVelocity = -JUMP_STRENGTH;
+            if (leftRightKeys * xVelocity < 0) {
+                xVelocity *= -1;
+            }
             canDoubleJump = false; // Can't double jump again ground is hit
             canJump = false; // Can't jump again until W is released
         }
