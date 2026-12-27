@@ -15,10 +15,20 @@ import java.awt.*;
 public abstract class Enemy extends Rectangle {
     // End citation
 
-    //private final Dimension ENEMY_SIZE;
+    private final Dimension ENEMY_SIZE;
+
+    // Enemy velocity
+    protected double yVelocity;
+    protected double xVelocity;
+    // Saves the fractional components of the enemy's position
+    private double yRemainder = 0;
+    private double xRemainder = 0;
+    // Saves the previous position of the enemy for use in collision detection
+    protected int previousX = 0;
+    protected int previousY = 0;
 
     protected Enemy(int x, int y, Dimension size) {
-        //this.ENEMY_SIZE = size;
+        this.ENEMY_SIZE = size;
         
         super(x, y, size.width, size.height);
     }

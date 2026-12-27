@@ -31,8 +31,8 @@ public class Player extends Rectangle {
     public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(24, 28);
 
     // Player velocity
-    public double yVelocity;
-    public double xVelocity;
+    private double yVelocity;
+    private double xVelocity;
     // Saves the fractional components of the player's position
     private double yRemainder = 0;
     private double xRemainder = 0;
