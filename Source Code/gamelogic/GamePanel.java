@@ -1,15 +1,24 @@
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/23
+Date modified: 2026/12/26
 Description: GamePanel class runs the main game loop.
     Child of JPanel because JPanel contains methods for drawing to the screen.
     Implements KeyListener interface to listen for keyboard input.
     Implements Runnable interface to use threading.
 */ 
 
+package gamelogic;
+
+import player.*;
+import map.*;
+
 import java.awt.*;
 import java.awt.event.*;
+import java.util.ArrayList;
+
 import javax.swing.*;
+
+import enemy.*;
 
 public class GamePanel extends JPanel implements Runnable, KeyListener {
 
@@ -21,20 +30,26 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public static final double GRAVITY = 0.5; // Measured in pixels per tick squared
     public static final double AIR_DRAG = 0.98; // Multiplier every tick in air
     public static final double LAND_DRAG = 0.8; // Multiplier every tick on land
+    public static final double WATER_DRAG = 0.5; // Multiplier every tick in water
 
     // Game objects
     public Thread gameThread;
     public Image image;
     public Graphics graphics;
     public Player perry;
-    public Map map;
+    public ArrayList<Enemy> enemies = new ArrayList<Enemy>();
+    public GameMap map;
 
     public GamePanel(){
-        map = new Map(); // Create the map before determining the player's spawn point
+        map = new GameMap(); // Create the map before determining the player's spawn point
 
+        // Initialise player
         perry = new Player(0,0);
         perry.setSpawnPoint(map.getStartPoint());
         perry.respawn();
+
+        // quick enemy test
+        enemies.add(new Slime(250*GameMap.TILE_SIZE, 20*GameMap.TILE_SIZE));
 
         this.setFocusable(true); // Make everything in this class appear on the screen
         this.addKeyListener(this); // Start listening for keyboard input
@@ -63,20 +78,31 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     }
     // End citation
 
-    //call the draw methods in each class to update positions as things move
+    // Call the draw methods in each class to update positions as things move
     public void draw(Graphics g){
         map.draw(g, perry);
+        for (Enemy enemy : enemies) {
+            enemy.draw(g, perry);
+        }
         perry.draw(g);
     }
 
     // Called every frame from run, calls the move methods in the player and enemies
     public void move(){
         perry.move();
+
+        for (Enemy enemy : enemies) {
+            enemy.move(perry);
+        }
     }
 
     // Called every frame from run, calls the checkColliion methods in the player and enemies
     public void checkCollision(){
         perry.checkCollision(map);
+
+        for (Enemy enemy : enemies) {
+            enemy.checkCollision(map);
+        }
     }
 
     // Runs the game, called automatically by implementing Runnable

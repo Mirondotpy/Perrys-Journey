@@ -1,12 +1,16 @@
+package player;
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/24
+Date modified: 2026/12/26
 Description: Player class represents player-controlled Perry.
     Child of Rectangle to allow for easy drawing and collision detection.
 */
 
 import java.awt.*;
 import java.awt.event.*;
+
+import gamelogic.GamePanel;
+import map.*;
 
 public class Player extends Rectangle {
 
@@ -17,8 +21,6 @@ public class Player extends Rectangle {
     // 50% acceleration when crouching
     private static final double CROUCH_ACCELERATION_MODIFIER = 0.5;
     private static final double JUMP_STRENGTH = 12;
-    // 50% jump strength and acceleration underwater
-    private static final double SWIM_MODIFIER = 0.5;
     // 6 frames of coyote time, or 0.1 s
     private static final int COYOTE_FRAMES = 6;
 
@@ -27,8 +29,8 @@ public class Player extends Rectangle {
     public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(24, 28);
 
     // Player velocity
-    public double yVelocity;
-    public double xVelocity;
+    private double yVelocity;
+    private double xVelocity;
     // Saves the fractional components of the player's position
     private double yRemainder = 0;
     private double xRemainder = 0;
@@ -79,7 +81,7 @@ public class Player extends Rectangle {
 
     }
 
-    // Called from GamePanel, updates the current location of the ball based on gravity and water
+    // Called from GamePanel, updates the current location of the player based on gravity and water
     public void move() {
         // Record the previous position
         previousX = x;
@@ -99,7 +101,7 @@ public class Player extends Rectangle {
 
         // Apply gravity
         if (isSwimming) {
-            yVelocity += GamePanel.GRAVITY * SWIM_MODIFIER;
+            yVelocity += GamePanel.GRAVITY * GamePanel.WATER_DRAG;
         }
         else {
             yVelocity += GamePanel.GRAVITY;
@@ -117,7 +119,7 @@ public class Player extends Rectangle {
     }
     
     // Called from GamePanel, handles collisions with tiles, and passes in the map to access them.
-    public void checkCollision(Map map) {
+    public void checkCollision(GameMap map) {
 
         Rectangle playerBounds = new Rectangle(x, y, width, height); // Define the player's bounding box
 
@@ -229,7 +231,7 @@ public class Player extends Rectangle {
         // Accelerate in the x direction based on key input and conditions
         xAcceleration = leftRightKeys;
         if (isSwimming) {
-            xAcceleration *= SWIM_MODIFIER;
+            xAcceleration *= GamePanel.WATER_DRAG;
         }
         if (inAir && !isSwimming) {
             xAcceleration *= X_ACCELERATION_AIR;
@@ -246,7 +248,7 @@ public class Player extends Rectangle {
         if (movementKeys[KeyEvent.VK_W] && canJump && (!inAir || coyoteFrames > 0)) {
             yAcceleration = -JUMP_STRENGTH;
             if (isSwimming) {
-                yAcceleration *= SWIM_MODIFIER;
+                yAcceleration *= GamePanel.WATER_DRAG;
             }
             yVelocity = yAcceleration; // A jump sets velocity instead of subtracting
 
@@ -269,7 +271,7 @@ public class Player extends Rectangle {
             // Use x acceleration on land for vertical acceleration while swimming
             yAcceleration = upDownSwimming * X_ACCELERATION_LAND;
             if (isCrouching) {
-                yAcceleration *= SWIM_MODIFIER; // Prevents crouching from dropping too fast
+                yAcceleration *= GamePanel.WATER_DRAG; // Prevents crouching from dropping too fast
             }
             yVelocity -= yAcceleration;
 
@@ -291,7 +293,7 @@ public class Player extends Rectangle {
     }
 
     // Called every frame when crouch key is released
-    private void tryToUncrouch(Map map) {
+    private void tryToUncrouch(GameMap map) {
         int standingY = y - (PLAYER_SIZE_NORMAL.height - PLAYER_SIZE_CROUCHING.height);
         Rectangle standingBounds = new Rectangle(x, standingY, PLAYER_SIZE_NORMAL.width, PLAYER_SIZE_NORMAL.height);
 
@@ -323,8 +325,8 @@ public class Player extends Rectangle {
     }
 
     public void respawn() {
-        int spawnXPixels = spawnPoint.x * Map.TILE_SIZE + (Map.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
-        int spawnYPixels = spawnPoint.y * Map.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.height;
+        int spawnXPixels = spawnPoint.x * GameMap.TILE_SIZE + (GameMap.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
+        int spawnYPixels = spawnPoint.y * GameMap.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.height;
 
         x = spawnXPixels;
         y = spawnYPixels;
