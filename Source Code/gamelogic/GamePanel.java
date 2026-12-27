@@ -37,15 +37,19 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public Image image;
     public Graphics graphics;
     public Player perry;
-    public ArrayList<Enemy> enemies;
-    public Map map;
+    public ArrayList<Enemy> enemies = new ArrayList<Enemy>();
+    public GameMap map;
 
     public GamePanel(){
-        map = new Map(); // Create the map before determining the player's spawn point
+        map = new GameMap(); // Create the map before determining the player's spawn point
 
+        // Initialise player
         perry = new Player(0,0);
         perry.setSpawnPoint(map.getStartPoint());
         perry.respawn();
+
+        // quick enemy test
+        enemies.add(new Slime(250*GameMap.TILE_SIZE, 20*GameMap.TILE_SIZE));
 
         this.setFocusable(true); // Make everything in this class appear on the screen
         this.addKeyListener(this); // Start listening for keyboard input
@@ -74,20 +78,31 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     }
     // End citation
 
-    //call the draw methods in each class to update positions as things move
+    // Call the draw methods in each class to update positions as things move
     public void draw(Graphics g){
         map.draw(g, perry);
+        for (Enemy enemy : enemies) {
+            enemy.draw(g, perry);
+        }
         perry.draw(g);
     }
 
     // Called every frame from run, calls the move methods in the player and enemies
     public void move(){
         perry.move();
+
+        for (Enemy enemy : enemies) {
+            enemy.move(perry);
+        }
     }
 
     // Called every frame from run, calls the checkColliion methods in the player and enemies
     public void checkCollision(){
         perry.checkCollision(map);
+
+        for (Enemy enemy : enemies) {
+            enemy.checkCollision(map);
+        }
     }
 
     // Runs the game, called automatically by implementing Runnable

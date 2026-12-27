@@ -14,7 +14,7 @@ import enemy.*;
 import gamelogic.GamePanel;
 import player.*;
 
-public class Map {
+public class GameMap {
     public static final int TILE_SIZE = 32; // Tile size in pixels
 
     private Tile[][] tilemap;
@@ -22,7 +22,7 @@ public class Map {
     private int rows;
     private Point startPoint;
 
-    public Map() {
+    public GameMap() {
         loadTilemap(); // Populate the tilemap with the data in the file 
     }
 
@@ -125,11 +125,11 @@ public class Map {
     }
 
     // Draws the tiles which are in view of the camera to the screen
-    public void draw(Graphics g, Player player) {
+    public void draw(Graphics g, Player perry) {
         // Define the top left corner of the screen in relation to the world origin
         Point topLeft = new Point(
-            player.x + player.width / 2 - GamePanel.GAME_WIDTH / 2,
-            player.y + player.height / 2 - GamePanel.GAME_HEIGHT / 2
+            perry.x + perry.width / 2 - GamePanel.GAME_WIDTH / 2,
+            perry.y + perry.height / 2 - GamePanel.GAME_HEIGHT / 2
         );
 
         // Define the bounds to draw, rounding up in every direction to get partial tiles

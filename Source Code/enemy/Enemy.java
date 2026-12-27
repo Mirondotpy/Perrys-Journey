@@ -9,14 +9,13 @@ package enemy;
 
 import gamelogic.GamePanel;
 import map.*;
+import player.Player;
 
 import java.awt.*;
 
 // Abstract class syntax from https://www.w3schools.com/java/java_abstract.asp
 public abstract class Enemy extends Rectangle {
     // End citation
-
-    private final Dimension ENEMY_SIZE;
 
     // Enemy velocity
     protected double yVelocity;
@@ -33,13 +32,12 @@ public abstract class Enemy extends Rectangle {
     protected boolean isSwimming = false;
 
     protected Enemy(int x, int y, Dimension size) {
-        this.ENEMY_SIZE = size;
-        
+
         super(x, y, size.width, size.height);
     }
 
-    // Called from GamePanel, updates the current location of the ball based on gravity and water
-    protected void move() {
+    // Called from GamePanel, updates the current location of the enemy based on gravity and water
+    public void move(Player perry) {
         // Record the previous position
         previousX = x;
         previousY = y;
@@ -73,10 +71,12 @@ public abstract class Enemy extends Rectangle {
             yVelocity *= GamePanel.LAND_DRAG; // Apply drag on both axes
             xVelocity *= GamePanel.LAND_DRAG; // Y is only used when swimming
         }
+
+        // Jump if the slime hasn't moved horizontally
     }
 
     // Called from GamePanel, handles collisions with tiles, and passes in the map to access them.
-    public void checkCollision(Map map) {
+    public void checkCollision(GameMap map) {
 
         Rectangle enemyBounds = new Rectangle(x, y, width, height); // Define the player's bounding box
 
@@ -155,8 +155,29 @@ public abstract class Enemy extends Rectangle {
         }
     }
 
-    public void draw(Graphics g) {
+    // Draws the enemy to the screen
+    public void draw(Graphics g, Player perry) {
+        // Define the top left corner of the screen in relation to the world origin
+        Point topLeft = new Point(
+            perry.x + perry.width / 2 - GamePanel.GAME_WIDTH / 2,
+            perry.y + perry.height / 2 - GamePanel.GAME_HEIGHT / 2
+        );
+
+        // Calculate the enemy's location on the screen
+        int screenX = this.x - topLeft.x;
+        int screenY = this.y - topLeft.y;
+
+        if (screenX < - this.width || screenX > GamePanel.GAME_WIDTH || screenY < - this.height || screenY > GamePanel.GAME_HEIGHT) {
+            return; // Don't draw the enemy if it's off-screen
+        }
+
         g.setColor(Color.red);
-        g.fillRect((GamePanel.GAME_WIDTH-width)/2, (GamePanel.GAME_HEIGHT-height)/2, width, height);
+        g.fillRect(screenX, screenY, width, height);
     }
+
+    // Abstract attack method - different enemy types implement it different ways
+    protected abstract void attack(Player perry);
+
+    // Abstract ability method - different enemy types implement it different ways
+    protected abstract void specialAbility();
 }

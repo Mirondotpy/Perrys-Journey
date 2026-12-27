@@ -81,7 +81,7 @@ public class Player extends Rectangle {
 
     }
 
-    // Called from GamePanel, updates the current location of the ball based on gravity and water
+    // Called from GamePanel, updates the current location of the player based on gravity and water
     public void move() {
         // Record the previous position
         previousX = x;
@@ -119,7 +119,7 @@ public class Player extends Rectangle {
     }
     
     // Called from GamePanel, handles collisions with tiles, and passes in the map to access them.
-    public void checkCollision(Map map) {
+    public void checkCollision(GameMap map) {
 
         Rectangle playerBounds = new Rectangle(x, y, width, height); // Define the player's bounding box
 
@@ -290,7 +290,7 @@ public class Player extends Rectangle {
     }
 
     // Called every frame when crouch key is released
-    private void tryToUncrouch(Map map) {
+    private void tryToUncrouch(GameMap map) {
         int standingY = y - (PLAYER_SIZE_NORMAL.height - PLAYER_SIZE_CROUCHING.height);
         Rectangle standingBounds = new Rectangle(x, standingY, PLAYER_SIZE_NORMAL.width, PLAYER_SIZE_NORMAL.height);
 
@@ -322,8 +322,8 @@ public class Player extends Rectangle {
     }
 
     public void respawn() {
-        int spawnXPixels = spawnPoint.x * Map.TILE_SIZE + (Map.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
-        int spawnYPixels = spawnPoint.y * Map.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.height;
+        int spawnXPixels = spawnPoint.x * GameMap.TILE_SIZE + (GameMap.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
+        int spawnYPixels = spawnPoint.y * GameMap.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.height;
 
         x = spawnXPixels;
         y = spawnYPixels;
