@@ -1,6 +1,7 @@
+package map;
 /*
 Author: Miron Attard
-Date modified: 2026/12/24
+Date modified: 2026/12/26
 Description: Tile enum stores different types of tiles with their properties.
 */
 

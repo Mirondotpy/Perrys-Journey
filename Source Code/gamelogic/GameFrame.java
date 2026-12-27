@@ -1,12 +1,13 @@
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/18
+Date modified: 2026/12/26
 Description: GameFrame creates the game window and runs the constructor in GamePanel class.
     Child of JFrame to create the frame.
 */ 
 
-import java.awt.Color;
+package gamelogic;
 
+import java.awt.*;
 import javax.swing.*;
 
 public class GameFrame extends JFrame {

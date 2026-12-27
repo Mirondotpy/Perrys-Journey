@@ -1,15 +1,24 @@
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/23
+Date modified: 2026/12/26
 Description: GamePanel class runs the main game loop.
     Child of JPanel because JPanel contains methods for drawing to the screen.
     Implements KeyListener interface to listen for keyboard input.
     Implements Runnable interface to use threading.
 */ 
 
+package gamelogic;
+
+import player.*;
+import map.*;
+
 import java.awt.*;
 import java.awt.event.*;
+import java.util.ArrayList;
+
 import javax.swing.*;
+
+import enemy.*;
 
 public class GamePanel extends JPanel implements Runnable, KeyListener {
 
@@ -27,6 +36,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public Image image;
     public Graphics graphics;
     public Player perry;
+    public ArrayList<Enemy> enemies;
     public Map map;
 
     public GamePanel(){

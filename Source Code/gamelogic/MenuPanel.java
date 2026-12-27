@@ -1,9 +1,11 @@
 /*
 Author: Vishwa Theivendirarajah
-Date modified: 2026/12/22
+Date modified: 2026/12/26
 Description: MenuPanel creates the main menu UI with buttons for starting and exiting the game.
     Child of JPanel to implement Swing UI.
 */ 
+
+package gamelogic;
 
 import java.awt.*;
 import java.awt.event.*;

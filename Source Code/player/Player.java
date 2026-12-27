@@ -1,12 +1,16 @@
+package player;
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/24
+Date modified: 2026/12/26
 Description: Player class represents player-controlled Perry.
     Child of Rectangle to allow for easy drawing and collision detection.
 */
 
 import java.awt.*;
 import java.awt.event.*;
+
+import gamelogic.GamePanel;
+import map.*;
 
 public class Player extends Rectangle {
 

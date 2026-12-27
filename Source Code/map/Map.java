@@ -1,12 +1,18 @@
 /*
 Author: Miron Attard
-Date modified: 2026/12/24
+Date modified: 2026/12/26
 Description: Map class loads the world from a text tilemap, and handles collision code and map drawing.
 */
+
+package map;
 
 import java.awt.*;
 import java.nio.file.*; // nio is a file reading package, implementation from GitHub Copilot
 import java.util.List;
+
+import enemy.*;
+import gamelogic.GamePanel;
+import player.*;
 
 public class Map {
     public static final int TILE_SIZE = 32; // Tile size in pixels
@@ -160,6 +166,18 @@ public class Map {
     public boolean isStandingOnTerrain(Player player) {
         // Create a hitbox for the player's feet, starting at the bottom of the hitbox and going down 2 pixels
         Rectangle feet = new Rectangle(player.x, player.y + player.height, player.width, 2);
+        for (Rectangle tile : nearbyTileBoxes(feet, Tile.Type.SOLID)) {
+            if (feet.intersects(tile)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Checks whether an enemy is standing on a collidable tile
+    public boolean isStandingOnTerrain(Enemy enemy) {
+        // Create a hitbox for the enemy's feet, starting at the bottom of the hitbox and going down 2 pixels
+        Rectangle feet = new Rectangle(enemy.x, enemy.y + enemy.height, enemy.width, 2);
         for (Rectangle tile : nearbyTileBoxes(feet, Tile.Type.SOLID)) {
             if (feet.intersects(tile)) {
                 return true;
