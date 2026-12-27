@@ -21,8 +21,6 @@ public class Player extends Rectangle {
     // 50% acceleration when crouching
     private static final double CROUCH_ACCELERATION_MODIFIER = 0.5;
     private static final double JUMP_STRENGTH = 12;
-    // 50% jump strength and acceleration underwater
-    private static final double SWIM_MODIFIER = 0.5;
     // 6 frames of coyote time, or 0.1 s
     private static final int COYOTE_FRAMES = 6;
 
@@ -103,7 +101,7 @@ public class Player extends Rectangle {
 
         // Apply gravity
         if (isSwimming) {
-            yVelocity += GamePanel.GRAVITY * SWIM_MODIFIER;
+            yVelocity += GamePanel.GRAVITY * GamePanel.WATER_DRAG;
         }
         else {
             yVelocity += GamePanel.GRAVITY;
@@ -233,7 +231,7 @@ public class Player extends Rectangle {
         // Accelerate in the x direction based on key input and conditions
         xAcceleration = leftRightKeys;
         if (isSwimming) {
-            xAcceleration *= SWIM_MODIFIER;
+            xAcceleration *= GamePanel.WATER_DRAG;
         }
         if (inAir && !isSwimming) {
             xAcceleration *= X_ACCELERATION_AIR;
@@ -250,7 +248,7 @@ public class Player extends Rectangle {
         if (movementKeys[KeyEvent.VK_W] && canJump && (!inAir || coyoteFrames > 0)) {
             yAcceleration = -JUMP_STRENGTH;
             if (isSwimming) {
-                yAcceleration *= SWIM_MODIFIER;
+                yAcceleration *= GamePanel.WATER_DRAG;
             }
             yVelocity = yAcceleration; // A jump sets velocity instead of subtracting
 
@@ -270,7 +268,7 @@ public class Player extends Rectangle {
             // Use x acceleration on land for vertical acceleration while swimming
             yAcceleration = upDownSwimming * X_ACCELERATION_LAND;
             if (isCrouching) {
-                yAcceleration *= SWIM_MODIFIER; // Prevents crouching from dropping too fast
+                yAcceleration *= GamePanel.WATER_DRAG; // Prevents crouching from dropping too fast
             }
             yVelocity -= yAcceleration;
 

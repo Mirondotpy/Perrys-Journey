@@ -30,6 +30,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public static final double GRAVITY = 0.5; // Measured in pixels per tick squared
     public static final double AIR_DRAG = 0.98; // Multiplier every tick in air
     public static final double LAND_DRAG = 0.8; // Multiplier every tick on land
+    public static final double WATER_DRAG = 0.5; // Multiplier every tick in water
 
     // Game objects
     public Thread gameThread;

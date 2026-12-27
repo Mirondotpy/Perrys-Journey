@@ -198,10 +198,34 @@ public class Map {
         return false;
     }
 
+    // Checks whether an enemy is standing in a liquid
+    public boolean isInLiquid(Enemy enemy) {
+        // Create a hitbox for the enemy's legs: the bottom half of the hitbox
+        Rectangle legs = new Rectangle(enemy.x, enemy.y + enemy.height/2, enemy.width, enemy.height/2);
+        for (Rectangle tile : nearbyTileBoxes(legs, Tile.Type.LIQUID)) {
+            if (legs.intersects(tile)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Checks whether the player is in the void
     public boolean isInVoid(Player player) {
         // Create a hitbox for the player's head: the top of the hitbox
         Rectangle head = new Rectangle(player.x, player.y - 2, player.width, 2);
+        for (Rectangle tile : nearbyTileBoxes(head, Tile.Type.VOID)) {
+            if (head.intersects(tile)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Checks whether an enemy is in the void
+    public boolean isInVoid(Enemy enemy) {
+        // Create a hitbox for the enemy's head: the top of the hitbox
+        Rectangle head = new Rectangle(enemy.x, enemy.y - 2, enemy.width, 2);
         for (Rectangle tile : nearbyTileBoxes(head, Tile.Type.VOID)) {
             if (head.intersects(tile)) {
                 return true;
