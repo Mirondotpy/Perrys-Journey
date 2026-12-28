@@ -9,7 +9,9 @@ package map;
 import java.awt.*;
 import java.nio.file.*; // nio is a file reading package, implementation from GitHub Copilot
 import java.util.List;
+import java.util.ArrayList;
 
+import enemy.*;
 import gamelogic.GamePanel;
 
 public class GameMap {
@@ -123,12 +125,14 @@ public class GameMap {
     }
 
     // Draws the tiles which are in view of the camera to the screen
-    public void draw(Graphics g, Rectangle cameraObject) {
+    public Enemy[] draw(Graphics g, Rectangle cameraObject) {
         // Define the top left corner of the screen in relation to the world origin
         Point topLeft = new Point(
             cameraObject.x + cameraObject.width / 2 - GamePanel.GAME_WIDTH / 2,
             cameraObject.y + cameraObject.height / 2 - GamePanel.GAME_HEIGHT / 2
         );
+
+        ArrayList<Enemy> spawnedEnemies = new ArrayList<Enemy>();
 
         // Define the bounds to draw, rounding up in every direction to get partial tiles
         int startColumn = Math.max(0, topLeft.x / TILE_SIZE);
@@ -143,11 +147,23 @@ public class GameMap {
         int screenX;
         int screenY;
 
-        // Iterate over all tiles in the viewport
+        // Iterate over all tiles on the screen
         for (int row = startRow; row <= endRow; row++) {
             for (int column = startColumn; column <= endColumn; column++) {
                 // Get the tile at the current location
                 currentTile = tilemap[row][column];
+
+                // Spawn tiles convert to air when drawn and spawn the relevant enemy
+                if (currentTile.getType() == Tile.Type.SPAWN) {
+                    switch (currentTile) {
+                        // Each enemy adds the equivalent enemy type to the list
+                        case Tile.SLIME -> {
+                            spawnedEnemies.add(new Slime(column * TILE_SIZE, row * TILE_SIZE));
+                        }
+                        default -> {} // Other tile types do nothing
+                    }
+                    tilemap[row][column] = Tile.AIR;
+                }
                 
                 // Find the location of the current tile on the screen
                 screenX = column * TILE_SIZE - topLeft.x;
@@ -158,6 +174,8 @@ public class GameMap {
                 g.fillRect(screenX, screenY, TILE_SIZE, TILE_SIZE);
             }
         }
+
+        return spawnedEnemies.toArray(new Enemy[spawnedEnemies.size()]);
     }
 
     // Checks whether an entity is standing on a collidable tile

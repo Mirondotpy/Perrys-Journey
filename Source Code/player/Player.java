@@ -63,6 +63,12 @@ public class Player extends Rectangle {
     private boolean isCrouching = false;
     private boolean isSwimming = false;
 
+    // Health stuff
+    private static final double MAX_HEALTH = 5;
+    private static final int I_FRAMES = 90; // 1.5 seconds of invincibility after a hit
+    private double health = MAX_HEALTH;
+    private int iFrames = 0;
+
     // Player spawn
     private Point spawnPoint = new Point(0,0);
 
@@ -91,7 +97,7 @@ public class Player extends Rectangle {
     }
 
     // Called from GamePanel, updates the current location of the player based on gravity and water
-    public void move() {
+    public void move(GameMap map) {
         // Record the previous position
         previousX = x;
         previousY = y;
@@ -125,10 +131,12 @@ public class Player extends Rectangle {
             yVelocity *= GamePanel.LAND_DRAG; // Apply drag on both axes
             xVelocity *= GamePanel.LAND_DRAG; // Y is only used when swimming
         }
+
+        checkCollision(map);
     }
     
     // Called from GamePanel, handles collisions with tiles, and passes in the map to access them.
-    public void checkCollision(GameMap map) {
+    private void checkCollision(GameMap map) {
         // Resolve collisions on each axis
         collideX(map);
         collideY(map);
@@ -241,6 +249,11 @@ public class Player extends Rectangle {
         // Decrement dash cooldown frames if a dash happened recently
         if (dashCooldownFrames > 0) {
             dashCooldownFrames--;
+        }
+
+        // Decrement i-frames if damage happened recently
+        if (iFrames > 0) {
+            iFrames--;
         }
 
         if (dashCooldownFrames == 0 && movementKeys[KeyEvent.VK_E]) {
@@ -366,8 +379,19 @@ public class Player extends Rectangle {
 
     // Called from the GamePanel class, draws the player to the screen
     public void draw(Graphics g) {
-        g.setColor(Color.blue);
+        if (iFrames > 0) {
+            g.setColor(new Color(128, 128, 255));
+        } else {
+            g.setColor(Color.blue);
+        }
+        // Draw the player in the centre of the screen
         g.fillRect((GamePanel.GAME_WIDTH-width)/2, (GamePanel.GAME_HEIGHT-height)/2, width, height);
+
+        // Draw hearts at the top of the screen for health
+        g.setColor(Color.red);
+        for (int i = 1; i <= Math.ceil(health); i++) {
+            g.fillRect((int)(GameMap.TILE_SIZE * (i - 0.5)), GameMap.TILE_SIZE/2, GameMap.TILE_SIZE/2, GameMap.TILE_SIZE/2);
+        }
     }
     
     // Called when the double jump ability is gained
@@ -376,17 +400,39 @@ public class Player extends Rectangle {
     }
 
     public void respawn() {
+        // Spawn the player in the middle of the checkpoint tile
         int spawnXPixels = spawnPoint.x * GameMap.TILE_SIZE + (GameMap.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
         int spawnYPixels = spawnPoint.y * GameMap.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.height;
 
         x = spawnXPixels;
         y = spawnYPixels;
 
+        // Reset velocity and dash, and apply i-frames
         xVelocity = 0;
         yVelocity = 0;
+        dashFrames = 0;
+        iFrames = I_FRAMES;
+
+        // Reset health
+        health = MAX_HEALTH;
     }
 
     public void setSpawnPoint(Point p) {
         spawnPoint = new Point(p);
+    }
+
+    public double getHealth() {
+        return health;
+    }
+
+    public void damage(double amt) {
+        if (iFrames == 0) {
+            health -= amt;
+            // Set i-frames when damage is taken
+            iFrames = I_FRAMES;
+        }
+        if (health <= 0) {
+            respawn();
+        }
     }
 }

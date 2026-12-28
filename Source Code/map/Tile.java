@@ -12,13 +12,13 @@ public enum Tile {
     // Define types of tile
     TERRAIN('#', Type.SOLID, Color.black),
     WATER('~', Type.LIQUID, new Color(161, 217, 255)),
-    VOID('v', Type.VOID, new Color(24, 24, 24)),
+    VOID('v', Type.VOID, new Color(32, 32, 32)),
     AIR(' ', Type.PASSABLE, Color.white),
 
     STARTPOINT('@', Type.PASSABLE, Color.green),
     CHECKPOINT('!', Type.PASSABLE, Color.green),
 
-    SLIME('s', Type.SPAWN, new Color(24, 256, 24));
+    SLIME('s', Type.SPAWN, Color.black);
 
     // Define tile properties
     private char code; // The tile's representation in the tilemap

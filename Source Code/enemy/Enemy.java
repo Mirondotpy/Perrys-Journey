@@ -1,6 +1,6 @@
 /*
 Authors: Miron Attard
-Date modified: 2026/12/26
+Date modified: 2026/12/28
 Description: Enemy abstract class contains shared code for all enemies.
     Child of Rectangle to allow for easy drawing and collision detection.
 */
@@ -31,13 +31,21 @@ public abstract class Enemy extends Rectangle {
     protected boolean inAir = false;
     protected boolean isSwimming = false;
 
-    protected Enemy(int x, int y, Dimension size) {
+    // Health stuff
+    protected double maxHealth;
+    protected double health;
+    private static int I_FRAMES = 90;
+    protected int iFrames = 0;
+
+    protected Enemy(int x, int y, Dimension size, double maxHp) {
+        maxHealth = maxHp;
+        health = maxHp;
 
         super(x, y, size.width, size.height);
     }
 
     // Called from GamePanel, updates the current location of the enemy based on gravity and water
-    public void move(Player perry) {
+    public void move(GameMap map, Player perry) {
         // Record the previous position
         previousX = x;
         previousY = y;
@@ -72,57 +80,14 @@ public abstract class Enemy extends Rectangle {
             xVelocity *= GamePanel.LAND_DRAG; // Y is only used when swimming
         }
 
-        // Jump if the slime hasn't moved horizontally
+        checkCollision(map);
     }
 
     // Called from GamePanel, handles collisions with tiles, and passes in the map to access them.
-    public void checkCollision(GameMap map) {
-
-        Rectangle enemyBounds = new Rectangle(x, y, width, height); // Define the player's bounding box
-
-        // Handle collisions in the x direction with each nearby tile
-        for (Rectangle tile : map.nearbyTileBoxes(enemyBounds, Tile.Type.SOLID)) {
-            // Has a collision occured?
-            if (enemyBounds.intersects(tile)) {
-                // Does the previous position of the player overlap this tile vertically?
-                // This makes sure that horizontal collisions aren't activated when falling on the floor
-                if (previousY + this.height > tile.y && previousY < tile.y + tile.height) {
-                    // Set the player's x position to just touch the side of the tile based on the direction they're travelling
-                    if (previousX + this.width <= tile.x) { // Moving right
-                        x = tile.x - this.width;
-                        xVelocity = 0;
-                        xRemainder = 0;
-                    }
-                    else if (previousX >= tile.x + tile.width) { // Moving left
-                        x = tile.x + tile.width;
-                        xVelocity = 0;
-                        xRemainder = 0;
-                    }
-                    // Update the position of the player bounds rectangle
-                    enemyBounds.setLocation(x, y);
-                }   
-            }
-        }
-
-        // Handle collisions in the y direction with each nearby tile
-        for (Rectangle tile : map.nearbyTileBoxes(enemyBounds, Tile.Type.SOLID)) {
-            // Has a collision occured?
-            if (enemyBounds.intersects(tile)) {
-                // Set the enemy's y position to just touch the side of the tile based on the direction they're travelling
-                if (previousY + this.height <= tile.y) { // Moving down
-                    y = tile.y - this.height;
-                    yVelocity = 0;
-                    yRemainder = 0;
-                }
-                else if (previousY >= tile.y + tile.height) { // Moving up
-                    y = tile.y + tile.height;
-                    yVelocity = 0;
-                    yRemainder = 0;
-                }
-                // Update the position of the player bounds rectangle
-                enemyBounds.setLocation(x, y);
-            }
-        }
+    private void checkCollision(GameMap map) {
+        // Resolve collisions on each axis
+        collideX(map);
+        collideY(map);
 
         // Check whether Perry is in water and set swimming status accordingly
         isSwimming = map.isInLiquid(this);
@@ -155,6 +120,50 @@ public abstract class Enemy extends Rectangle {
         }
     }
 
+    private void collideX(GameMap map) {
+        // Handle collisions in the x direction with each nearby tile
+        for (Rectangle tile : map.nearbyTileBoxes(this, Tile.Type.SOLID)) {
+            // Has a collision occured?
+            if (this.intersects(tile)) {
+                // Does the previous position of the player overlap this tile vertically?
+                // This makes sure that horizontal collisions aren't activated when falling on the floor
+                if (previousY + this.height > tile.y && previousY < tile.y + tile.height) {
+                    // Set the player's x position to just touch the side of the tile based on the direction they're travelling
+                    if (previousX + this.width <= tile.x) { // Moving right
+                        x = tile.x - this.width;
+                        xVelocity = 0;
+                        xRemainder = 0;
+                    }
+                    else if (previousX >= tile.x + tile.width) { // Moving left
+                        x = tile.x + tile.width;
+                        xVelocity = 0;
+                        xRemainder = 0;
+                    }
+                }   
+            }
+        }
+    }
+
+    private void collideY(GameMap map) {
+        // Handle collisions in the y direction with each nearby tile
+        for (Rectangle tile : map.nearbyTileBoxes(this, Tile.Type.SOLID)) {
+            // Has a collision occured?
+            if (this.intersects(tile)) {
+                // Set the enemy's y position to just touch the side of the tile based on the direction they're travelling
+                if (previousY + this.height <= tile.y) { // Moving down
+                    y = tile.y - this.height;
+                    yVelocity = 0;
+                    yRemainder = 0;
+                }
+                else if (previousY >= tile.y + tile.height) { // Moving up
+                    y = tile.y + tile.height;
+                    yVelocity = 0;
+                    yRemainder = 0;
+                }
+            }
+        }
+    }
+
     // Draws the enemy to the screen
     public void draw(Graphics g, Player perry) {
         // Define the top left corner of the screen in relation to the world origin
@@ -173,6 +182,18 @@ public abstract class Enemy extends Rectangle {
 
         g.setColor(Color.red);
         g.fillRect(screenX, screenY, width, height);
+    }
+
+    public double getHealth() {
+        return health;
+    }
+
+    public void damage(double amt) {
+        if (iFrames == 0) {
+            health -= amt;
+            // Set i-frames when damage is taken
+            iFrames = I_FRAMES;
+        }
     }
 
     // Abstract attack method - different enemy types implement it different ways
