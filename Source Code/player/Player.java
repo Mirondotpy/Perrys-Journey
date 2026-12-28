@@ -1,7 +1,7 @@
 package player;
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/26
+Date modified: 2026/12/27
 Description: Player class represents player-controlled Perry.
     Child of Rectangle to allow for easy drawing and collision detection.
 */
@@ -23,9 +23,10 @@ public class Player extends Rectangle {
     private static final double JUMP_STRENGTH = 12;
     // 6 frames of coyote time, or 0.1 s
     private static final int COYOTE_FRAMES = 6;
-    // A quick dash lasts 0.2 seconds at 60 frames per second
+    // 12 frames of dash, or 0.2 s
     private static final int DASH_FRAMES = 12;
     private static final double DASH_SPEED = 12;
+    // Player can only dash once per second
     private static final int DASH_COOLDOWN_FRAMES = 60;
 
     // Dimensions of Perry in different states
@@ -44,7 +45,6 @@ public class Player extends Rectangle {
 
     // Stores the status of the each key
     private boolean[] movementKeys = new boolean[256];
-    private boolean dashRequested = false;
     private int dashFrames = 0;
     private int dashDirection = 0;
     private int dashCooldownFrames = 0;
@@ -74,9 +74,6 @@ public class Player extends Rectangle {
     // Called from GamePanel when any keyboard input is detected, saves it in the array
     public void keyPressed(KeyEvent e){
         if (e.getKeyCode() < movementKeys.length) {
-            if (e.getKeyCode() == KeyEvent.VK_E && !movementKeys[KeyEvent.VK_E]) {
-                dashRequested = true;
-            }
             movementKeys[e.getKeyCode()] = true;
         }
     }
@@ -213,8 +210,6 @@ public class Player extends Rectangle {
         }
         if (y + height > map.getWorldHeight()) {
             y = map.getWorldHeight() - height;
-            yVelocity = 0;
-            inAir = false;
             respawn(); // Player fell out of the world, respawn them
         }
 
@@ -240,36 +235,33 @@ public class Player extends Rectangle {
         // -1 if crouch, 1 if jump, 0 if none or both. Exclusively used for swimming 
         int upDownSwimming = (movementKeys[KeyEvent.VK_W] ? 1 : 0) - (movementKeys[KeyEvent.VK_SHIFT] ? 1 : 0);
 
+        // Decrement dash cooldown frames if a dash happened recently
         if (dashCooldownFrames > 0) {
             dashCooldownFrames--;
         }
 
-        if (dashRequested) {
-            if (dashCooldownFrames == 0) {
-                if (xVelocity > 0) {
-                    dashDirection = 1;
-                } else if (xVelocity < 0) {
-                    dashDirection = -1;
-                } else if (leftRightKeys != 0) {
-                    dashDirection = leftRightKeys;
-                } else {
-                    dashDirection = lastHorizontalDirection;
-                }
-
-                dashFrames = DASH_FRAMES;
-                dashCooldownFrames = DASH_COOLDOWN_FRAMES;
+        if (dashCooldownFrames == 0 && movementKeys[KeyEvent.VK_E]) {
+            // Set dash direction to direction of motion
+            if (xVelocity > 0) {
+                dashDirection = 1;
+            } else if (xVelocity < 0) {
+                dashDirection = -1;
+            // Otherwise, use last direction of motion
+            } else {
+                dashDirection = lastHorizontalDirection;
             }
-            dashRequested = false;
-        }
 
-        boolean dashingThisFrame = dashFrames > 0;
-        if (dashingThisFrame) {
-            xVelocity = dashDirection * DASH_SPEED;
-            dashFrames--;
+            // Start dashing, and set the dash cooldown
+            dashFrames = DASH_FRAMES;
+            dashCooldownFrames = DASH_COOLDOWN_FRAMES;
         }
 
         // Accelerate in the x direction based on key input and conditions
-        if (!dashingThisFrame) {
+        if (dashFrames > 0) {
+            xVelocity = dashDirection * DASH_SPEED;
+            dashFrames--;
+        }
+        else {
             xAcceleration = leftRightKeys;
             if (isSwimming) {
                 xAcceleration *= GamePanel.WATER_DRAG;
@@ -310,9 +302,8 @@ public class Player extends Rectangle {
         // If player has double jump ability and condition is right, perform a double jump on W press
         if (movementKeys[KeyEvent.VK_W] && coyoteFrames == 0 && inAir && hasDoubleJump && canDoubleJump && canJump && !isSwimming) {
             yVelocity = -JUMP_STRENGTH;
-            if (dashingThisFrame) {
+            if (dashFrames > 0) {
                 dashFrames = 0;
-                xVelocity = 0;
             } else if (leftRightKeys * xVelocity < 0) {
                 xVelocity *= -1;
             }
@@ -342,6 +333,10 @@ public class Player extends Rectangle {
             width = PLAYER_SIZE_CROUCHING.width;
             height = PLAYER_SIZE_CROUCHING.height;
             y += PLAYER_SIZE_NORMAL.height - PLAYER_SIZE_CROUCHING.height; // Move player down so its feet stay in the same place
+        }
+
+        if (movementKeys[KeyEvent.VK_R]) {
+            respawn();
         }
     }
 
