@@ -180,7 +180,12 @@ public abstract class Enemy extends Rectangle {
             return; // Don't draw the enemy if it's off-screen
         }
 
-        g.setColor(Color.red);
+        // Draw lighter if i-frames are active
+        if (iFrames > 0) {
+            g.setColor(new Color(255, 128, 128));
+        } else {
+            g.setColor(Color.red);
+        }
         g.fillRect(screenX, screenY, width, height);
     }
 

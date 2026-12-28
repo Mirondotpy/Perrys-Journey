@@ -1,3 +1,10 @@
+/*
+Authors: Miron Attard
+Date modified: 2026/12/28
+Description: Slime class defines the Slime enemy type - has basic melee attacks and jumps around
+    Child of Enemy to inherit all shared enemy properties
+*/
+
 package enemy;
 
 import gamelogic.GamePanel;

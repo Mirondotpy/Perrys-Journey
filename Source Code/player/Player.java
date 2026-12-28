@@ -379,6 +379,7 @@ public class Player extends Rectangle {
 
     // Called from the GamePanel class, draws the player to the screen
     public void draw(Graphics g) {
+        // Draw lighter if i-frames are active
         if (iFrames > 0) {
             g.setColor(new Color(128, 128, 255));
         } else {
