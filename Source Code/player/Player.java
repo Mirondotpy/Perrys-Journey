@@ -23,6 +23,10 @@ public class Player extends Rectangle {
     private static final double JUMP_STRENGTH = 12;
     // 6 frames of coyote time, or 0.1 s
     private static final int COYOTE_FRAMES = 6;
+    // A quick dash lasts 0.2 seconds at 60 frames per second
+    private static final int DASH_FRAMES = 12;
+    private static final double DASH_SPEED = 12;
+    private static final int DASH_COOLDOWN_FRAMES = 60;
 
     // Dimensions of Perry in different states
     public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(24, 60); // Need to be even numbers for integer division by 2
@@ -40,6 +44,11 @@ public class Player extends Rectangle {
 
     // Stores the status of the each key
     private boolean[] movementKeys = new boolean[256];
+    private boolean dashRequested = false;
+    private int dashFrames = 0;
+    private int dashDirection = 0;
+    private int dashCooldownFrames = 0;
+    private int lastHorizontalDirection = -1;
     
     // Flag for in air
     private boolean inAir = true;
@@ -65,6 +74,9 @@ public class Player extends Rectangle {
     // Called from GamePanel when any keyboard input is detected, saves it in the array
     public void keyPressed(KeyEvent e){
         if (e.getKeyCode() < movementKeys.length) {
+            if (e.getKeyCode() == KeyEvent.VK_E && !movementKeys[KeyEvent.VK_E]) {
+                dashRequested = true;
+            }
             movementKeys[e.getKeyCode()] = true;
         }
     }
@@ -228,20 +240,58 @@ public class Player extends Rectangle {
         // -1 if crouch, 1 if jump, 0 if none or both. Exclusively used for swimming 
         int upDownSwimming = (movementKeys[KeyEvent.VK_W] ? 1 : 0) - (movementKeys[KeyEvent.VK_SHIFT] ? 1 : 0);
 
+        if (dashCooldownFrames > 0) {
+            dashCooldownFrames--;
+        }
+
+        if (dashRequested) {
+            if (dashCooldownFrames == 0) {
+                if (xVelocity > 0) {
+                    dashDirection = 1;
+                } else if (xVelocity < 0) {
+                    dashDirection = -1;
+                } else if (leftRightKeys != 0) {
+                    dashDirection = leftRightKeys;
+                } else {
+                    dashDirection = lastHorizontalDirection;
+                }
+
+                dashFrames = DASH_FRAMES;
+                dashCooldownFrames = DASH_COOLDOWN_FRAMES;
+            }
+            dashRequested = false;
+        }
+
+        boolean dashingThisFrame = dashFrames > 0;
+        if (dashingThisFrame) {
+            xVelocity = dashDirection * DASH_SPEED;
+            dashFrames--;
+        }
+
         // Accelerate in the x direction based on key input and conditions
-        xAcceleration = leftRightKeys;
-        if (isSwimming) {
-            xAcceleration *= GamePanel.WATER_DRAG;
+        if (!dashingThisFrame) {
+            xAcceleration = leftRightKeys;
+            if (isSwimming) {
+                xAcceleration *= GamePanel.WATER_DRAG;
+            }
+            if (inAir && !isSwimming) {
+                xAcceleration *= X_ACCELERATION_AIR;
+            } else {
+                xAcceleration *= X_ACCELERATION_LAND;
+            }
+            if (isCrouching) {
+                xAcceleration *= CROUCH_ACCELERATION_MODIFIER;
+            }
+            xVelocity += xAcceleration;
         }
-        if (inAir && !isSwimming) {
-            xAcceleration *= X_ACCELERATION_AIR;
-        } else {
-            xAcceleration *= X_ACCELERATION_LAND;
+
+        if (leftRightKeys != 0) {
+            lastHorizontalDirection = leftRightKeys;
+        } else if (xVelocity > 0) {
+            lastHorizontalDirection = 1;
+        } else if (xVelocity < 0) {
+            lastHorizontalDirection = -1;
         }
-        if (isCrouching) {
-            xAcceleration *= CROUCH_ACCELERATION_MODIFIER;
-        }
-        xVelocity += xAcceleration;
 
         // Jump on W press unless current press was already used to jump
         // Allow coyote frames instead of grounded condition
@@ -260,7 +310,10 @@ public class Player extends Rectangle {
         // If player has double jump ability and condition is right, perform a double jump on W press
         if (movementKeys[KeyEvent.VK_W] && coyoteFrames == 0 && inAir && hasDoubleJump && canDoubleJump && canJump && !isSwimming) {
             yVelocity = -JUMP_STRENGTH;
-            if (leftRightKeys * xVelocity < 0) {
+            if (dashingThisFrame) {
+                dashFrames = 0;
+                xVelocity = 0;
+            } else if (leftRightKeys * xVelocity < 0) {
                 xVelocity *= -1;
             }
             canDoubleJump = false; // Can't double jump again ground is hit
