@@ -1,7 +1,7 @@
 package player;
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/27
+Date modified: 2026/12/28
 Description: Player class represents player-controlled Perry.
     Child of Rectangle to allow for easy drawing and collision detection.
 */
@@ -129,54 +129,9 @@ public class Player extends Rectangle {
     
     // Called from GamePanel, handles collisions with tiles, and passes in the map to access them.
     public void checkCollision(GameMap map) {
-
-        Rectangle playerBounds = new Rectangle(x, y, width, height); // Define the player's bounding box
-
-        // Handle collisions in the x direction with each nearby tile
-        for (Rectangle tile : map.nearbyTileBoxes(playerBounds, Tile.Type.SOLID)) {
-            // Has a collision occured?
-            if (playerBounds.intersects(tile)) {
-                // Does the previous position of the player overlap this tile vertically?
-                // This makes sure that horizontal collisions aren't activated when falling on the floor
-                if (previousY + this.height > tile.y && previousY < tile.y + tile.height) {
-                    // Set the player's x position to just touch the side of the tile based on the direction they're travelling
-                    if (previousX + this.width <= tile.x) { // Moving right
-                        x = tile.x - this.width;
-                        xVelocity = 0;
-                        xRemainder = 0;
-                    }
-                    else if (previousX >= tile.x + tile.width) { // Moving left
-                        x = tile.x + tile.width;
-                        xVelocity = 0;
-                        xRemainder = 0;
-                    }
-                    // Update the position of the player bounds rectangle
-                    playerBounds.setLocation(x, y);
-                }   
-            }
-        }
-
-        // Handle collisions in the y direction with each nearby tile
-        for (Rectangle tile : map.nearbyTileBoxes(playerBounds, Tile.Type.SOLID)) {
-            // Has a collision occured?
-            if (playerBounds.intersects(tile)) {
-                // Set the player's y position to just touch the side of the tile based on the direction they're travelling
-                if (previousY + this.height <= tile.y) { // Moving down
-                    y = tile.y - this.height;
-                    yVelocity = 0;
-                    yRemainder = 0;
-                    // Ground was hit, reactivate double jump
-                    canDoubleJump = true;
-                }
-                else if (previousY >= tile.y + tile.height) { // Moving up
-                    y = tile.y + tile.height;
-                    yVelocity = 0;
-                    yRemainder = 0;
-                }
-                // Update the position of the player bounds rectangle
-                playerBounds.setLocation(x, y);
-            }
-        }
+        // Resolve collisions on each axis
+        collideX(map);
+        collideY(map);
 
         // Check whether Perry is in water and set swimming status accordingly
         isSwimming = map.isInLiquid(this);
@@ -214,7 +169,7 @@ public class Player extends Rectangle {
         }
 
         // Set spawn point to any checkpoint tile that's touching the player
-        Point touchedSpawnPoint = map.getSpawnPointTouching(playerBounds);
+        Point touchedSpawnPoint = map.getSpawnPointTouching(this);
         if (touchedSpawnPoint != null) {
             setSpawnPoint(touchedSpawnPoint);
         }
@@ -222,6 +177,54 @@ public class Player extends Rectangle {
         // Respawn the player if touching void
         if (map.isInVoid(this)) {
             respawn();
+        }
+    }
+
+    private void collideX(GameMap map) {
+        // Handle collisions in the x direction with each nearby tile
+        for (Rectangle tile : map.nearbyTileBoxes(this, Tile.Type.SOLID)) {
+            // Has a collision occured?
+            if (this.intersects(tile)) {
+                // Does the previous position of the player overlap this tile vertically?
+                // This makes sure that horizontal collisions aren't activated when falling on the floor
+                if (previousY + this.height > tile.y && previousY < tile.y + tile.height) {
+                    // Set the player's x position to just touch the side of the tile based on the direction they're travelling
+                    if (previousX + this.width <= tile.x) { // Moving right
+                        x = tile.x - this.width;
+                        // Give some small velocity if pushing against the wall to ensure that the player makes it into small gaps
+                        xVelocity = (movementKeys[KeyEvent.VK_D] && !movementKeys[KeyEvent.VK_A] ? 1 : 0);
+                        xRemainder = 0;
+                    }
+                    else if (previousX >= tile.x + tile.width) { // Moving left
+                        x = tile.x + tile.width;
+                        // Same here, but negative velocity and A instead of D
+                        xVelocity = (movementKeys[KeyEvent.VK_A] && !movementKeys[KeyEvent.VK_D] ? -1 : 0);;
+                        xRemainder = 0;
+                    }
+                }   
+            }
+        }
+    }
+
+    private void collideY(GameMap map) {
+        // Handle collisions in the y direction with each nearby tile
+        for (Rectangle tile : map.nearbyTileBoxes(this, Tile.Type.SOLID)) {
+            // Has a collision occured?
+            if (this.intersects(tile)) {
+                // Set the player's y position to just touch the side of the tile based on the direction they're travelling
+                if (previousY + this.height <= tile.y) { // Moving down
+                    y = tile.y - this.height;
+                    yVelocity = 0;
+                    yRemainder = 0;
+                    // Ground was hit, reactivate double jump
+                    canDoubleJump = true;
+                }
+                else if (previousY >= tile.y + tile.height) { // Moving up
+                    y = tile.y + tile.height;
+                    yVelocity = 0;
+                    yRemainder = 0;
+                }
+            }
         }
     }
 

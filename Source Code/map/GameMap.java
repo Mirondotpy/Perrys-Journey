@@ -1,6 +1,6 @@
 /*
 Author: Miron Attard
-Date modified: 2026/12/27
+Date modified: 2026/12/28
 Description: Map class loads the world from a text tilemap, and handles collision code and map drawing.
 */
 
@@ -10,9 +10,7 @@ import java.awt.*;
 import java.nio.file.*; // nio is a file reading package, implementation from GitHub Copilot
 import java.util.List;
 
-import enemy.*;
 import gamelogic.GamePanel;
-import player.*;
 
 public class GameMap {
     public static final int TILE_SIZE = 32; // Tile size in pixels
@@ -125,11 +123,11 @@ public class GameMap {
     }
 
     // Draws the tiles which are in view of the camera to the screen
-    public void draw(Graphics g, Player perry) {
+    public void draw(Graphics g, Rectangle cameraObject) {
         // Define the top left corner of the screen in relation to the world origin
         Point topLeft = new Point(
-            perry.x + perry.width / 2 - GamePanel.GAME_WIDTH / 2,
-            perry.y + perry.height / 2 - GamePanel.GAME_HEIGHT / 2
+            cameraObject.x + cameraObject.width / 2 - GamePanel.GAME_WIDTH / 2,
+            cameraObject.y + cameraObject.height / 2 - GamePanel.GAME_HEIGHT / 2
         );
 
         // Define the bounds to draw, rounding up in every direction to get partial tiles
@@ -162,10 +160,10 @@ public class GameMap {
         }
     }
 
-    // Checks whether the player is standing on a collidable tile
-    public boolean isStandingOnTerrain(Player player) {
-        // Create a hitbox for the player's feet, starting at the bottom of the hitbox and going down 2 pixels
-        Rectangle feet = new Rectangle(player.x, player.y + player.height, player.width, 2);
+    // Checks whether an entity is standing on a collidable tile
+    public boolean isStandingOnTerrain(Rectangle entity) {
+        // Create a hitbox for the entity's feet, starting at the bottom of the hitbox and going down 2 pixels
+        Rectangle feet = new Rectangle(entity.x, entity.y + entity.height, entity.width, 2);
         for (Rectangle tile : nearbyTileBoxes(feet, Tile.Type.SOLID)) {
             if (feet.intersects(tile)) {
                 return true;
@@ -174,22 +172,10 @@ public class GameMap {
         return false;
     }
 
-    // Checks whether an enemy is standing on a collidable tile
-    public boolean isStandingOnTerrain(Enemy enemy) {
-        // Create a hitbox for the enemy's feet, starting at the bottom of the hitbox and going down 2 pixels
-        Rectangle feet = new Rectangle(enemy.x, enemy.y + enemy.height, enemy.width, 2);
-        for (Rectangle tile : nearbyTileBoxes(feet, Tile.Type.SOLID)) {
-            if (feet.intersects(tile)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // Checks whether the player is standing in a liquid
-    public boolean isInLiquid(Player player) {
-        // Create a hitbox for the player's legs: the bottom half of the hitbox
-        Rectangle legs = new Rectangle(player.x, player.y + player.height/2, player.width, player.height/2);
+    // Checks whether an entity is standing in liquid
+    public boolean isInLiquid(Rectangle entity) {
+        // Create a hitbox for the entity's legs: the bottom half of the hitbox
+        Rectangle legs = new Rectangle(entity.x, entity.y + entity.height/2, entity.width, entity.height/2);
         for (Rectangle tile : nearbyTileBoxes(legs, Tile.Type.LIQUID)) {
             if (legs.intersects(tile)) {
                 return true;
@@ -198,34 +184,10 @@ public class GameMap {
         return false;
     }
 
-    // Checks whether an enemy is standing in a liquid
-    public boolean isInLiquid(Enemy enemy) {
-        // Create a hitbox for the enemy's legs: the bottom half of the hitbox
-        Rectangle legs = new Rectangle(enemy.x, enemy.y + enemy.height/2, enemy.width, enemy.height/2);
-        for (Rectangle tile : nearbyTileBoxes(legs, Tile.Type.LIQUID)) {
-            if (legs.intersects(tile)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // Checks whether the player is in the void
-    public boolean isInVoid(Player player) {
-        // Create a hitbox for the player's head: the top of the hitbox
-        Rectangle head = new Rectangle(player.x, player.y - 2, player.width, 2);
-        for (Rectangle tile : nearbyTileBoxes(head, Tile.Type.VOID)) {
-            if (head.intersects(tile)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // Checks whether an enemy is in the void
-    public boolean isInVoid(Enemy enemy) {
-        // Create a hitbox for the enemy's head: the top of the hitbox
-        Rectangle head = new Rectangle(enemy.x, enemy.y - 2, enemy.width, 2);
+    // Checks whether an entity is in the void
+    public boolean isInVoid(Rectangle entity) {
+        // Create a hitbox for the entity's head: the top of the hitbox
+        Rectangle head = new Rectangle(entity.x, entity.y - 2, entity.width, 2);
         for (Rectangle tile : nearbyTileBoxes(head, Tile.Type.VOID)) {
             if (head.intersects(tile)) {
                 return true;
