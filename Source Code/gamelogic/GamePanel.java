@@ -1,6 +1,6 @@
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/27
+Date modified: 2026/12/28
 Description: GamePanel class runs the main game loop.
     Child of JPanel because JPanel contains methods for drawing to the screen.
     Implements KeyListener interface to listen for keyboard input.
@@ -47,9 +47,6 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
         perry = new Player(0,0);
         perry.setSpawnPoint(map.getStartPoint());
         perry.respawn();
-
-        // quick enemy test
-        enemies.add(new Slime(330*GameMap.TILE_SIZE, 97*GameMap.TILE_SIZE));
 
         this.setFocusable(true); // Make everything in this class appear on the screen
         this.addKeyListener(this); // Start listening for keyboard input

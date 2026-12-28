@@ -1,7 +1,7 @@
 package map;
 /*
 Author: Miron Attard
-Date modified: 2026/12/26
+Date modified: 2026/12/28
 Description: Tile enum stores different types of tiles with their properties.
 */
 
@@ -12,10 +12,13 @@ public enum Tile {
     // Define types of tile
     TERRAIN('#', Type.SOLID, Color.black),
     WATER('~', Type.LIQUID, new Color(161, 217, 255)),
+    VOID('v', Type.VOID, new Color(24, 24, 24)),
+    AIR(' ', Type.PASSABLE, Color.white),
+
     STARTPOINT('@', Type.PASSABLE, Color.green),
     CHECKPOINT('!', Type.PASSABLE, Color.green),
-    VOID('v', Type.VOID, new Color(24, 24, 24)),
-    AIR(' ', Type.PASSABLE, Color.white);
+
+    SLIME('s', Type.SPAWN, new Color(24, 256, 24));
 
     // Define tile properties
     private char code; // The tile's representation in the tilemap
@@ -23,7 +26,8 @@ public enum Tile {
         SOLID,
         LIQUID,
         PASSABLE,
-        VOID
+        VOID,
+        SPAWN
     };
     private Type type;
     private Color colour; // Temporary, will be replaced with image later
