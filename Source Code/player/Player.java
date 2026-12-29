@@ -71,8 +71,9 @@ public class Player extends Rectangle {
     private double health = MAX_HEALTH;
     private int iFrames = 0;
 
-    // Player spawn
-    private Point spawnPoint = new Point();
+    // Player spawn points
+    private Point majorSpawnPoint = new Point();
+    private Point minorSpawnPoint = new Point();
 
     // Combat
     private Sword currentSword;
@@ -222,10 +223,15 @@ public class Player extends Rectangle {
             respawn(); // Player fell out of the world, respawn them
         }
 
-        // Set spawn point to any checkpoint tile that's touching the player
-        Point touchedSpawnPoint = map.getSpawnPointTouching(this);
-        if (touchedSpawnPoint != null) {
-            setSpawnPoint(touchedSpawnPoint);
+        // Update minor and major checkpoints when their tiles are touched.
+        Point touchedMinorSpawnPoint = map.getSpawnPointTouching(this, Tile.MINORCHECKPOINT);
+        if (touchedMinorSpawnPoint != null) {
+            setMinorSpawnPoint(touchedMinorSpawnPoint);
+        }
+
+        Point touchedMajorSpawnPoint = map.getSpawnPointTouching(this, Tile.CHECKPOINT);
+        if (touchedMajorSpawnPoint != null) {
+            setMajorSpawnPoint(touchedMajorSpawnPoint);
         }
 
         // Respawn the player if touching void
@@ -458,9 +464,17 @@ public class Player extends Rectangle {
     }
 
     public void respawn() {
+        respawnAt(minorSpawnPoint);
+    }
+
+    public void respawnAtMajorCheckpoint() {
+        respawnAt(majorSpawnPoint);
+    }
+
+    private void respawnAt(Point respawnPoint) {
         // Spawn the player in the middle of the checkpoint tile
-        int spawnXPixels = spawnPoint.x * GameMap.TILE_SIZE + (GameMap.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
-        int spawnYPixels = spawnPoint.y * GameMap.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.height;
+        int spawnXPixels = respawnPoint.x * GameMap.TILE_SIZE + (GameMap.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
+        int spawnYPixels = respawnPoint.y * GameMap.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.height;
 
         x = spawnXPixels;
         y = spawnYPixels;
@@ -475,8 +489,13 @@ public class Player extends Rectangle {
         health = MAX_HEALTH;
     }
 
-    public void setSpawnPoint(Point p) {
-        spawnPoint = new Point(p);
+    public void setMajorSpawnPoint(Point p) {
+        majorSpawnPoint = new Point(p);
+        minorSpawnPoint = new Point(p);
+    }
+
+    public void setMinorSpawnPoint(Point p) {
+        minorSpawnPoint = new Point(p);
     }
 
     public double getHealth() {
@@ -490,7 +509,7 @@ public class Player extends Rectangle {
             iFrames = I_FRAMES;
         }
         if (health <= 0) {
-            respawn();
+            respawnAtMajorCheckpoint();
         }
     }
 }

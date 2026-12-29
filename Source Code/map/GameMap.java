@@ -104,8 +104,8 @@ public class GameMap {
         return new Point(startPoint);
     }
 
-    // Returns the coordinates of a start/checkpoint tile overlapping bounds.
-    public Point getSpawnPointTouching(Rectangle bounds) {
+    // Returns the coordinates of the requested start/checkpoint tile overlapping bounds.
+    public Point getSpawnPointTouching(Rectangle bounds, Tile checkpointType) {
         // Find the tile coordinates of the bounds
         int startColumn = Math.max(0, bounds.x / TILE_SIZE);
         int endColumn = Math.min(columns - 1, (bounds.x + bounds.width - 1) / TILE_SIZE);
@@ -116,7 +116,7 @@ public class GameMap {
         for (int row = startRow; row <= endRow; row++) {
             for (int column = startColumn; column <= endColumn; column++) {
                 Tile tile = tilemap[row][column];
-                if (tile == Tile.STARTPOINT || tile == Tile.CHECKPOINT) {
+                if (tile == checkpointType) {
                     return new Point(column, row);
                 }
             }

@@ -17,6 +17,7 @@ public enum Tile {
 
     STARTPOINT('@', Type.PASSABLE, Color.green),
     CHECKPOINT('!', Type.PASSABLE, Color.green),
+    MINORCHECKPOINT('?', Type.PASSABLE, Color.green),
 
     SLIME('s', Type.SPAWN, Color.black),
     BAT('b', Type.SPAWN, Color.black),
