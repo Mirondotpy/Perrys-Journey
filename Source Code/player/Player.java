@@ -70,7 +70,14 @@ public class Player extends Rectangle {
     private int iFrames = 0;
 
     // Player spawn
-    private Point spawnPoint = new Point(0,0);
+    private Point spawnPoint = new Point();
+
+    // Keybinds
+    private int leftKey = KeyEvent.VK_A;
+    private int rightKey = KeyEvent.VK_D;
+    private int jumpKey = KeyEvent.VK_W;
+    private int crouchKey = KeyEvent.VK_SHIFT;
+    private int dashKey = KeyEvent.VK_E;
 
     // Constructor creates Perry some location with given dimensions
     public Player(int x, int y){
@@ -147,7 +154,7 @@ public class Player extends Rectangle {
         inAir = !map.isStandingOnTerrain(this);
 
         // A blocked uncrouch should be retried as soon as the player has room.
-        if (isCrouching && !movementKeys[KeyEvent.VK_SHIFT]) {
+        if (isCrouching && !movementKeys[crouchKey]) {
             tryToUncrouch(map);
         }
 
@@ -200,13 +207,13 @@ public class Player extends Rectangle {
                     if (previousX + this.width <= tile.x) { // Moving right
                         x = tile.x - this.width;
                         // Give some small velocity if pushing against the wall to ensure that the player makes it into small gaps
-                        xVelocity = (movementKeys[KeyEvent.VK_D] && !movementKeys[KeyEvent.VK_A] ? 1 : 0);
+                        xVelocity = (movementKeys[rightKey] && !movementKeys[leftKey] ? 1 : 0);
                         xRemainder = 0;
                     }
                     else if (previousX >= tile.x + tile.width) { // Moving left
                         x = tile.x + tile.width;
                         // Same here, but negative velocity and A instead of D
-                        xVelocity = (movementKeys[KeyEvent.VK_A] && !movementKeys[KeyEvent.VK_D] ? -1 : 0);;
+                        xVelocity = (movementKeys[leftKey] && !movementKeys[rightKey] ? -1 : 0);;
                         xRemainder = 0;
                     }
                 }   
@@ -242,9 +249,9 @@ public class Player extends Rectangle {
         double yAcceleration;
         double xAcceleration;
         // -1 if left control, 1 if right control, 0 if none or both
-        int leftRightKeys = (movementKeys[KeyEvent.VK_D] ? 1 : 0) - (movementKeys[KeyEvent.VK_A] ? 1 : 0);
+        int leftRightKeys = (movementKeys[rightKey] ? 1 : 0) - (movementKeys[leftKey] ? 1 : 0);
         // -1 if crouch, 1 if jump, 0 if none or both. Exclusively used for swimming 
-        int upDownSwimming = (movementKeys[KeyEvent.VK_W] ? 1 : 0) - (movementKeys[KeyEvent.VK_SHIFT] ? 1 : 0);
+        int upDownSwimming = (movementKeys[jumpKey] ? 1 : 0) - (movementKeys[crouchKey] ? 1 : 0);
 
         // Decrement dash cooldown frames if a dash happened recently
         if (dashCooldownFrames > 0) {
@@ -256,7 +263,7 @@ public class Player extends Rectangle {
             iFrames--;
         }
 
-        if (dashCooldownFrames == 0 && movementKeys[KeyEvent.VK_E]) {
+        if (dashCooldownFrames == 0 && movementKeys[dashKey]) {
             // Set dash direction to direction of motion
             if (xVelocity > 0) {
                 dashDirection = 1;
@@ -301,9 +308,9 @@ public class Player extends Rectangle {
             lastHorizontalDirection = -1;
         }
 
-        // Jump on W press unless current press was already used to jump
+        // Jump on jump press unless current press was already used to jump
         // Allow coyote frames instead of grounded condition
-        if (movementKeys[KeyEvent.VK_W] && canJump && (!inAir || coyoteFrames > 0)) {
+        if (movementKeys[jumpKey] && canJump && (!inAir || coyoteFrames > 0)) {
             yAcceleration = -JUMP_STRENGTH;
             if (isSwimming) {
                 yAcceleration *= GamePanel.WATER_DRAG;
@@ -315,8 +322,8 @@ public class Player extends Rectangle {
             coyoteFrames = 0; // Jump has happened, prevent double-jumping with coyote time
         }
 
-        // If player has double jump ability and condition is right, perform a double jump on W press
-        if (movementKeys[KeyEvent.VK_W] && coyoteFrames == 0 && inAir && hasDoubleJump && canDoubleJump && canJump && !isSwimming) {
+        // If player has double jump ability and condition is right, perform a double jump on jump press
+        if (movementKeys[jumpKey] && coyoteFrames == 0 && inAir && hasDoubleJump && canDoubleJump && canJump && !isSwimming) {
             yVelocity = -JUMP_STRENGTH;
             if (dashFrames > 0) {
                 dashFrames = 0;
@@ -324,7 +331,7 @@ public class Player extends Rectangle {
                 xVelocity *= -1;
             }
             canDoubleJump = false; // Can't double jump again ground is hit
-            canJump = false; // Can't jump again until W is released
+            canJump = false; // Can't jump again until jump is released
         }
 
         if (isSwimming) {
@@ -340,12 +347,12 @@ public class Player extends Rectangle {
             }   
         }
 
-        if (!movementKeys[KeyEvent.VK_W] && !canJump) {
-            canJump = true; // W is released, allow jumping again
+        if (!movementKeys[jumpKey] && !canJump) {
+            canJump = true; // Jump is released, allow jumping again
         }
 
-        if (movementKeys[KeyEvent.VK_SHIFT] && !isCrouching) {
-            isCrouching = true; // S is pressed, crouch
+        if (movementKeys[crouchKey] && !isCrouching) {
+            isCrouching = true; // crouch is pressed, activate crouch
             width = PLAYER_SIZE_CROUCHING.width;
             height = PLAYER_SIZE_CROUCHING.height;
             y += PLAYER_SIZE_NORMAL.height - PLAYER_SIZE_CROUCHING.height; // Move player down so its feet stay in the same place

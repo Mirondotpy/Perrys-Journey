@@ -102,17 +102,6 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
         }
     }
 
-    public static double getDistance(Rectangle r1, Rectangle r2) {
-        // Horizontal separation
-        double dx = Math.max(0, Math.max(r1.getMinX() - r2.getMaxX(), r2.getMinX() - r1.getMaxX()));
-        
-        // Vertical separation
-        double dy = Math.max(0, Math.max(r1.getMinY() - r2.getMaxY(), r2.getMinY() - r1.getMaxY()));
-        
-        // Distance between the two closest points on the rectangles
-        return Math.hypot(dx, dy);
-    }
-
     // Runs the game, called automatically by implementing Runnable
     public void run() {
         // These make sure that the frame rate is clamped at 60 fps

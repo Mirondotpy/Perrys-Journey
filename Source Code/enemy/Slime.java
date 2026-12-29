@@ -36,7 +36,7 @@ public class Slime extends Enemy {
         double xAcceleration;
 
         // If player is close, attack them
-        if (GamePanel.getDistance(perry, this) == 0) {
+        if (this.intersects(perry)) {
             attack(perry);
         }
         // Otherwise, try to move towards them

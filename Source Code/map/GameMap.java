@@ -160,6 +160,9 @@ public class GameMap {
                         case Tile.SLIME -> {
                             spawnedEnemies.add(new Slime(column * TILE_SIZE, row * TILE_SIZE));
                         }
+                        case Tile.BAT -> {
+                            spawnedEnemies.add(new Bat(column * TILE_SIZE, row * TILE_SIZE));
+                        }
                         default -> {} // Other tile types do nothing
                     }
                     tilemap[row][column] = Tile.AIR;
