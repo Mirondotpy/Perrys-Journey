@@ -46,11 +46,11 @@ public class Bat extends Enemy {
         }
 
         // If touching player, attack them
-        if (this.intersects(perry)) {
+        if (isPlayerInDetectionRange(perry) && this.intersects(perry)) {
             attack(perry);
         }
-        // Otherwise, try to move towards them
-        else {
+        // Otherwise, try to move towards the player while in range
+        else if (isPlayerInDetectionRange(perry)) {
             // Try to dash randomly
             if (Math.random() < DASH_CHANCE && dashCooldown == 0) {
                 double dx = perry.getCenterX() - this.getCenterX();
@@ -74,6 +74,9 @@ public class Bat extends Enemy {
                 dashCooldown = DASH_COOLDOWN;
             }
         }   
+        else {
+            moveTowardOriginalPosition(0.5, 0.5);
+        }
         
         if (dashCooldown > 0) {
             dashCooldown--;

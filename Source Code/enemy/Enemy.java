@@ -17,6 +17,11 @@ import java.awt.*;
 public abstract class Enemy extends Rectangle {
     // End citation
 
+    protected static final double DETECTION_RANGE = 10 * GameMap.TILE_SIZE;
+
+    private final int originalX;
+    private final int originalY;
+
     // Enemy velocity
     protected double yVelocity;
     protected double xVelocity;
@@ -40,8 +45,45 @@ public abstract class Enemy extends Rectangle {
     protected Enemy(int x, int y, Dimension size, double maxHp) {
         super(x, y, size.width, size.height);
         
+        originalX = x;
+        originalY = y;
         maxHealth = maxHp;
         health = maxHp;
+    }
+
+    protected boolean isPlayerInDetectionRange(Player perry) {
+        double dx = perry.getCenterX() - getCenterX();
+        double dy = perry.getCenterY() - getCenterY();
+        return Math.hypot(dx, dy) <= DETECTION_RANGE;
+    }
+
+    protected boolean isAtOriginalPosition() {
+        return Math.abs(x - originalX) <= 1 && Math.abs(y - originalY) <= 1;
+    }
+
+    protected void moveTowardOriginalPosition(double acceleration) {
+        if (isAtOriginalPosition()) {
+            xVelocity = 0;
+            yVelocity = 0;
+            return;
+        }
+
+        if (x < originalX) {
+            xVelocity += acceleration;
+        } else if (x > originalX) {
+            xVelocity -= acceleration;
+        }
+    }
+
+    protected void moveTowardOriginalPosition(double xAcceleration, double yAcceleration) {
+        if (isAtOriginalPosition()) {
+            xVelocity = 0;
+            yVelocity = 0;
+            return;
+        }
+
+        xVelocity += Math.signum(originalX - x) * xAcceleration;
+        yVelocity += Math.signum(originalY - y) * yAcceleration;
     }
 
     // Called from GamePanel, updates the current location of the enemy based on gravity and water

@@ -34,12 +34,14 @@ public class Slime extends Enemy {
 
         double xAcceleration;
 
+        boolean playerInRange = isPlayerInDetectionRange(perry);
+
         // If player is close, attack them
-        if (this.intersects(perry)) {
+        if (playerInRange && this.intersects(perry)) {
             attack(perry);
         }
-        // Otherwise, try to move towards them
-        else {
+        // Otherwise, try to move towards the player while in range
+        else if (playerInRange) {
             // Accelerate towards player
             if (perry.x < this.x) {
                 xAcceleration = -1;
@@ -57,6 +59,9 @@ public class Slime extends Enemy {
             }
             xVelocity += xAcceleration;
         }
+        else {
+            moveTowardOriginalPosition(X_ACCELERATION_LAND);
+        }
         
         double dx = perry.getCenterX() - this.getCenterX();
         double dy = perry.getCenterY() - this.getCenterY();
@@ -64,13 +69,16 @@ public class Slime extends Enemy {
         double direction = Math.atan2(dy, dx);
 
         // Try to jump if stuck horizontally, Perry is almost directly above, or randomly each tick
-        if (previousX == x || Math.abs(direction + Math.PI/2.0) < Math.PI/8.0 || Math.random() < JUMP_CHANCE) {
+        if (playerInRange && (previousX == x || Math.abs(direction + Math.PI/2.0) < Math.PI/8.0 || Math.random() < JUMP_CHANCE)) {
             if (!offGround) {
                 yVelocity = -JUMP_STRENGTH;
             }
             if (isSwimming) {
                 yVelocity -= X_ACCELERATION_LAND;
             }
+        }
+        else if (!playerInRange && previousX == x && !offGround) {
+            yVelocity = -JUMP_STRENGTH;
         }
     }
 
