@@ -19,7 +19,7 @@ public class Goblin extends Enemy {
     private static final double GOBLIN_MAX_HP = 5;
 
     // Motion stats
-    private static final double JUMP_STRENGTH = 10;
+    private static final double JUMP_STRENGTH = 12;
     private static final double X_ACCELERATION_LAND = 0.8;
     // Top speed in air is 20% faster than on land, this formula takes into account the difference between air and land drag
     private static final double X_ACCELERATION_AIR = 1.2 * X_ACCELERATION_LAND * (1 - GamePanel.AIR_DRAG)/(1 - GamePanel.LAND_DRAG);

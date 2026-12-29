@@ -206,6 +206,14 @@ public abstract class Enemy extends Rectangle {
         }
     }
 
+    public void knockback(double strength, double direction, double xModifier, double yModifier) {
+        // If a hit just happened, activate knockback
+        if (iFrames == I_FRAMES) {
+            xVelocity += strength * Math.cos(direction) + xModifier;
+            yVelocity += strength * Math.sin(direction) + yModifier;
+        }
+    }
+
     // Abstract attack method - different enemy types implement it different ways
     protected abstract void attack(Player perry);
 

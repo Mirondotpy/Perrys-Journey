@@ -78,6 +78,8 @@ public class Player extends Rectangle {
     private Sword currentSword;
     private int attackCooldown = 0;
     private Rectangle attackHitbox = new Rectangle();
+    private double attackDirection = 0;
+    private static final double KNOCKBACK_VELOCITY_TRANSFER = 0.5;
 
     // Keybinds
     private int leftKey = KeyEvent.VK_A;
@@ -108,18 +110,25 @@ public class Player extends Rectangle {
     }
 
     // Called from GamePanel whenever a mouse click is detected
-    public void attack(ArrayList<Enemy> enemies, MouseEvent e){
+    public void mouseClicked(MouseEvent e){
+        // Only activate an attack when the cooldown is over
         if (attackCooldown == 0) {
             attackCooldown = currentSword.getCooldownTicks();
 
             // Get direction from player centre to mouse click using trig
             double dx = e.getX() - GamePanel.GAME_WIDTH / 2.0;
             double dy = e.getY() - GamePanel.GAME_HEIGHT / 2.0;
-            double direction = Math.atan2(dy, dx);
+            attackDirection = Math.atan2(dy, dx);            
+        }   
+    }
 
+    // Called from GamePanel every frame and damages any enemies in the attack range
+    public void tryToAttack(ArrayList<Enemy> enemies) {
+        // Only try to attack if the sword was just swung
+        if (attackCooldown >= currentSword.getCooldownTicks() - currentSword.getSwingFrames()) {
             int size = currentSword.getHitboxSize();
-            double attackOriginX = getCenterX() + size * Math.cos(direction);
-            double attackOriginY = getCenterY() + size * Math.sin(direction);
+            double attackOriginX = getCenterX() + size * Math.cos(attackDirection);
+            double attackOriginY = getCenterY() + size * Math.sin(attackDirection);
 
             // Define the hitbox where the attack deals damage
             attackHitbox = new Rectangle((int)(attackOriginX - size / 2.0), (int)(attackOriginY - size / 2.0), size, size);
@@ -127,6 +136,7 @@ public class Player extends Rectangle {
             for (Enemy enemy: enemies) {
                 if (attackHitbox.intersects(enemy)) {
                     enemy.damage(currentSword.getDamage());
+                    enemy.knockback(currentSword.getKnockback(), attackDirection, xVelocity * KNOCKBACK_VELOCITY_TRANSFER, yVelocity * KNOCKBACK_VELOCITY_TRANSFER);
                 }
             }
         }   
@@ -440,8 +450,6 @@ public class Player extends Rectangle {
             g.setColor(Color.gray);
             g.fillRect((int)(attackHitbox.x + GamePanel.GAME_WIDTH/2 - getCenterX()), (int)(attackHitbox.y + GamePanel.GAME_HEIGHT/2 - getCenterY()), attackHitbox.width, attackHitbox.height);
         }
-
-        System.out.println(attackCooldown);
     }
     
     // Called when the double jump ability is gained

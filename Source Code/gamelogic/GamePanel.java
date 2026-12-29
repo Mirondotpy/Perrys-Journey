@@ -56,8 +56,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
             public void mousePressed(MouseEvent e) {
                 // On a left click, make Perry attack
                 if (e.getButton() == MouseEvent.BUTTON1) {
-                    perry.attack(enemies, e);
-                }   
+                    perry.mouseClicked(e);
+                }
             }
         });
         this.setPreferredSize(new Dimension(GAME_WIDTH, GAME_HEIGHT));
@@ -123,6 +123,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
             if(delta >= 1){
                 moveEntities();
                 perry.handlePlayerInput();
+                perry.tryToAttack(enemies);
                 repaint();
                 delta--;
             }
