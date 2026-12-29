@@ -60,17 +60,15 @@ public class Bat extends Enemy {
                 // Change direction by a random amount
                 direction += (Math.random() - 0.5) * 2 * DASH_INACCURACY;
                 
-                // If Perry gets close to the Bat, dash away
+                double dashAmount = DASH_STRENGTH;
+                
+                // If Perry gets close to the Bat, dash away instead
                 if (Math.hypot(dx, dy) < FLEE_DISTANCE) {
-                    // Find x and y components of dash
-                    xVelocity -= DASH_STRENGTH * Math.cos(direction);
-                    yVelocity -= DASH_STRENGTH * Math.sin(direction);
-                // Otherwise, dash closer
-                } else {
-                    // Find x and y components of dash
-                    xVelocity += DASH_STRENGTH * Math.cos(direction);
-                    yVelocity += DASH_STRENGTH * Math.sin(direction);
+                    dashAmount = -dashAmount;
                 }
+                
+                xVelocity += dashAmount * Math.cos(direction);
+                yVelocity += dashAmount * Math.sin(direction);
 
                 // Activate the dash cooldown
                 dashCooldown = DASH_COOLDOWN;

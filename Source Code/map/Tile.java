@@ -19,7 +19,8 @@ public enum Tile {
     CHECKPOINT('!', Type.PASSABLE, Color.green),
 
     SLIME('s', Type.SPAWN, Color.black),
-    BAT('b', Type.SPAWN, Color.black);
+    BAT('b', Type.SPAWN, Color.black),
+    GOBLIN('g', Type.SPAWN, Color.black);
 
     // Define tile properties
     private char code; // The tile's representation in the tilemap

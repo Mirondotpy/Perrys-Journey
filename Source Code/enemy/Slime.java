@@ -1,7 +1,7 @@
 /*
 Authors: Miron Attard
 Date modified: 2026/12/28
-Description: Slime class defines the Slime enemy type - has basic melee attacks and jumps around
+Description: Slime class defines the Slime enemy type - has a melee attack and jumps around
     Child of Enemy to inherit all shared enemy properties
 */
 
@@ -14,7 +14,6 @@ import player.Player;
 import java.awt.*;
 
 public class Slime extends Enemy {
-
     // Properties of a Slime
     private static final Dimension SLIME_SIZE = new Dimension(30, 30);
     private static final double SLIME_MAX_HP = 3;
@@ -59,12 +58,19 @@ public class Slime extends Enemy {
             xVelocity += xAcceleration;
         }
         
+        double dx = perry.getCenterX() - this.getCenterX();
+        double dy = perry.getCenterY() - this.getCenterY();
+        // Get direction to Perry in using trig
+        double direction = Math.atan2(dy, dx);
 
-        // Try to jump if stuck horizontally, and randomly on every tick
-        if (!inAir && (previousX == x || Math.random() < JUMP_CHANCE)) {
-            
-            inAir = true;
-            yVelocity = -JUMP_STRENGTH;
+        // Try to jump if stuck horizontally, Perry is almost directly above, or randomly each tick
+        if (previousX == x || Math.abs(direction + Math.PI/2.0) < Math.PI/8.0 || Math.random() < JUMP_CHANCE) {
+            if (!inAir) {
+                yVelocity = -JUMP_STRENGTH;
+            }
+            if (isSwimming) {
+                yVelocity -= X_ACCELERATION_LAND;
+            }
         }
     }
 

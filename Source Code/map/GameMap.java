@@ -163,6 +163,9 @@ public class GameMap {
                         case Tile.BAT -> {
                             spawnedEnemies.add(new Bat(column * TILE_SIZE, row * TILE_SIZE));
                         }
+                        case Tile.GOBLIN -> {
+                            spawnedEnemies.add(new Goblin(column * TILE_SIZE, row * TILE_SIZE));
+                        }
                         default -> {} // Other tile types do nothing
                     }
                     tilemap[row][column] = Tile.AIR;

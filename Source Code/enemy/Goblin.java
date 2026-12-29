@@ -1,0 +1,83 @@
+/*
+Authors: Miron Attard
+Date modified: 2026/12/28
+Description: Goblin class defines the Goblin enemy type - has a melee attack and moves fast
+    Child of Enemy to inherit all shared enemy properties
+*/
+
+package enemy;
+
+import gamelogic.GamePanel;
+import map.GameMap;
+import player.Player;
+
+import java.awt.*;
+
+public class Goblin extends Enemy {
+    // Properties of a Slime
+    private static final Dimension GOBLIN_SIZE = new Dimension(24, 50);
+    private static final double GOBLIN_MAX_HP = 5;
+
+    // Motion stats
+    private static final double JUMP_STRENGTH = 10;
+    private static final double X_ACCELERATION_LAND = 0.8;
+    // Top speed in air is 20% faster than on land, this formula takes into account the difference between air and land drag
+    private static final double X_ACCELERATION_AIR = 1.2 * X_ACCELERATION_LAND * (1 - GamePanel.AIR_DRAG)/(1 - GamePanel.LAND_DRAG);
+
+    public Goblin(int x, int y) {
+        super(x, y, GOBLIN_SIZE, GOBLIN_MAX_HP);
+    }
+
+    public void move(GameMap map, Player perry) {
+        super.move(map, perry);
+
+        double xAcceleration;
+
+        // If player is close, attack them
+        if (this.intersects(perry)) {
+            attack(perry);
+        }
+        // Otherwise, try to move towards them
+        else {
+            // Accelerate towards player
+            if (perry.x < this.x) {
+                xAcceleration = -1;
+            } else {
+                xAcceleration = 1;
+            }
+            // Apply modifiers based on conditions
+            if (inAir && !isSwimming) {
+                xAcceleration *= X_ACCELERATION_AIR;
+            } else {
+                xAcceleration *= X_ACCELERATION_LAND;
+            }
+            if (isSwimming) {
+                xAcceleration *= GamePanel.WATER_DRAG;
+            }
+            xVelocity += xAcceleration;
+        }
+        
+        double dx = perry.getCenterX() - this.getCenterX();
+        double dy = perry.getCenterY() - this.getCenterY();
+        // Get direction to Perry in using trig
+        double direction = Math.atan2(dy, dx);
+
+        // Try to jump if stuck horizontally or Perry is almost directly above
+        if (previousX == x || Math.abs(direction + Math.PI/2.0) < Math.PI/8.0) {
+            if (!inAir) {
+                yVelocity = -JUMP_STRENGTH;
+            }
+            if (isSwimming) {
+                yVelocity -= X_ACCELERATION_LAND;
+            }
+        }
+    }
+
+    public void attack(Player perry) {
+        perry.damage(1);
+    }
+
+    public void specialAbility() {
+
+    }
+}
