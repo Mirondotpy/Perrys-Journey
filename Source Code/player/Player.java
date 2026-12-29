@@ -110,7 +110,7 @@ public class Player extends Rectangle {
     }
 
     // Called from GamePanel whenever a mouse click is detected
-    public void mouseClicked(MouseEvent e) {
+    public void mousePressed(MouseEvent e) {
         // Only activate an attack on left click when the cooldown is over
         if (e.getButton() == MouseEvent.BUTTON1 && attackCooldown == 0) {
             attackCooldown = currentSword.getCooldownTicks();
