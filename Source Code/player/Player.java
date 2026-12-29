@@ -8,8 +8,10 @@ package player;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.util.ArrayList;
 
 import gamelogic.GamePanel;
+import enemy.Enemy;
 import map.*;
 
 public class Player extends Rectangle {
@@ -65,7 +67,7 @@ public class Player extends Rectangle {
 
     // Health stuff
     private static final double MAX_HEALTH = 5;
-    private static final int I_FRAMES = 90; // 1.5 seconds of invincibility after a hit
+    private static final int I_FRAMES = 60; // 1 second of invincibility after a hit
     private double health = MAX_HEALTH;
     private int iFrames = 0;
 
@@ -75,7 +77,7 @@ public class Player extends Rectangle {
     // Combat
     private Sword currentSword;
     private int attackCooldown = 0;
-    private int attackFrames = 0;
+    private Rectangle attackHitbox = new Rectangle();
 
     // Keybinds
     private int leftKey = KeyEvent.VK_A;
@@ -87,6 +89,8 @@ public class Player extends Rectangle {
     // Constructor creates Perry some location with given dimensions
     public Player(int x, int y){
         super(x, y, PLAYER_SIZE_NORMAL.width, PLAYER_SIZE_NORMAL.height);
+
+        currentSword = Sword.DEFAULT;
     }
 
     // Called from GamePanel when any keyboard input is detected, saves it in the array
@@ -104,8 +108,28 @@ public class Player extends Rectangle {
     }
 
     // Called from GamePanel whenever a mouse click is detected
-    public void mousePressed(MouseEvent e){
+    public void attack(ArrayList<Enemy> enemies, MouseEvent e){
+        if (attackCooldown == 0) {
+            attackCooldown = currentSword.getCooldownTicks();
 
+            // Get direction from player centre to mouse click using trig
+            double dx = e.getX() - GamePanel.GAME_WIDTH / 2.0;
+            double dy = e.getY() - GamePanel.GAME_HEIGHT / 2.0;
+            double direction = Math.atan2(dy, dx);
+
+            int size = currentSword.getHitboxSize();
+            double attackOriginX = getCenterX() + size * Math.cos(direction);
+            double attackOriginY = getCenterY() + size * Math.sin(direction);
+
+            // Define the hitbox where the attack deals damage
+            attackHitbox = new Rectangle((int)(attackOriginX - size / 2.0), (int)(attackOriginY - size / 2.0), size, size);
+
+            for (Enemy enemy: enemies) {
+                if (attackHitbox.intersects(enemy)) {
+                    enemy.damage(currentSword.getDamage());
+                }
+            }
+        }   
     }
 
     // Called from GamePanel, updates the current location of the player based on gravity and water
@@ -263,6 +287,11 @@ public class Player extends Rectangle {
             dashCooldown--;
         }
 
+        // Decrement attack cooldown frames if an attack happened recently
+        if (attackCooldown > 0) {
+            attackCooldown--;
+        }
+
         // Decrement i-frames if damage happened recently
         if (iFrames > 0) {
             iFrames--;
@@ -405,6 +434,14 @@ public class Player extends Rectangle {
         for (int i = 1; i <= Math.ceil(health); i++) {
             g.fillRect((int)(GameMap.TILE_SIZE * (i - 0.5)), GameMap.TILE_SIZE/2, GameMap.TILE_SIZE/2, GameMap.TILE_SIZE/2);
         }
+
+        // Fill in the attack hitbox for debugging
+        if (currentSword.getCooldownTicks() - attackCooldown < 5) {
+            g.setColor(Color.gray);
+            g.fillRect((int)(attackHitbox.x + GamePanel.GAME_WIDTH/2 - getCenterX()), (int)(attackHitbox.y + GamePanel.GAME_HEIGHT/2 - getCenterY()), attackHitbox.width, attackHitbox.height);
+        }
+
+        System.out.println(attackCooldown);
     }
     
     // Called when the double jump ability is gained

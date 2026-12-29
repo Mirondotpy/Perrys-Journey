@@ -54,7 +54,10 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
         // I'm making the mouse listener here to avoid making many empty overridden methods
         addMouseListener(new MouseAdapter() {
             public void mousePressed(MouseEvent e) {
-                perry.mousePressed(e);
+                // On a left click, make Perry attack
+                if (e.getButton() == MouseEvent.BUTTON1) {
+                    perry.attack(enemies, e);
+                }   
             }
         });
         this.setPreferredSize(new Dimension(GAME_WIDTH, GAME_HEIGHT));

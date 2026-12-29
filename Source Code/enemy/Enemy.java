@@ -34,7 +34,7 @@ public abstract class Enemy extends Rectangle {
     // Health stuff
     protected double maxHealth;
     protected double health;
-    private static int I_FRAMES = 90;
+    private static int I_FRAMES = 30;
     protected int iFrames = 0;
 
     protected Enemy(int x, int y, Dimension size, double maxHp) {
@@ -46,6 +46,11 @@ public abstract class Enemy extends Rectangle {
 
     // Called from GamePanel, updates the current location of the enemy based on gravity and water
     public void move(GameMap map, Player perry) {
+        // Update i-frames
+        if (iFrames > 0) {
+            iFrames--;
+        }
+
         // Record the previous position
         previousX = x;
         previousY = y;

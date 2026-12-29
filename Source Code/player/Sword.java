@@ -8,17 +8,15 @@ package player;
 import map.GameMap;
 
 public enum Sword {
-    DEFAULT(1, GameMap.TILE_SIZE, 12, 40);
+    DEFAULT(1, (GameMap.TILE_SIZE * 3)/2, 12, 20);
 
     private double damage;
     private int hitboxSize;
-    private int swingTicks;
     private int cooldownTicks;
 
     private Sword(double damage, int hitboxSize, int swingTicks, int cooldownTicks) {
         this.damage = damage;
         this.hitboxSize = hitboxSize;
-        this.swingTicks = swingTicks;
         this.cooldownTicks = cooldownTicks;
     }
 
@@ -28,10 +26,6 @@ public enum Sword {
 
     public int getHitboxSize() {
         return hitboxSize;
-    }
-
-    public int getSwingTicks() {
-        return swingTicks;
     }
 
     public int getCooldownTicks() {
