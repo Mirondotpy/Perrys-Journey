@@ -46,7 +46,7 @@ public class Goblin extends Enemy {
                 xAcceleration = 1;
             }
             // Apply modifiers based on conditions
-            if (inAir && !isSwimming) {
+            if (offGround && !isSwimming) {
                 xAcceleration *= X_ACCELERATION_AIR;
             } else {
                 xAcceleration *= X_ACCELERATION_LAND;
@@ -64,7 +64,7 @@ public class Goblin extends Enemy {
 
         // Try to jump if stuck horizontally or Perry is almost directly above
         if (previousX == x || Math.abs(direction + Math.PI/2.0) < Math.PI/8.0) {
-            if (!inAir) {
+            if (!offGround) {
                 yVelocity = -JUMP_STRENGTH;
             }
             if (isSwimming) {

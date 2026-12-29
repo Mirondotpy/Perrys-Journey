@@ -34,7 +34,7 @@ public class Bat extends Enemy {
 
     public void move(GameMap map, Player perry) {
         super.move(map, perry);
-        inAir = true; // Bats fly, so they're always in air
+        offGround = true; // Bats fly, so they're always in air
 
         // Cancel gravity by acceleraing in the opposite direction
         // Doing this after drag gives a slight upwards drift

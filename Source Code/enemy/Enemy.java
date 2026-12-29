@@ -1,6 +1,6 @@
 /*
 Authors: Miron Attard
-Date modified: 2026/12/28
+Date modified: 2026/12/29
 Description: Enemy abstract class contains shared code for all enemies.
     Child of Rectangle to allow for easy drawing and collision detection.
 */
@@ -28,7 +28,7 @@ public abstract class Enemy extends Rectangle {
     protected int previousY = 0;
 
     // These function the same as the player
-    protected boolean inAir = false;
+    protected boolean offGround = false;
     protected boolean isSwimming = false;
 
     // Health stuff
@@ -38,10 +38,10 @@ public abstract class Enemy extends Rectangle {
     protected int iFrames = 0;
 
     protected Enemy(int x, int y, Dimension size, double maxHp) {
+        super(x, y, size.width, size.height);
+        
         maxHealth = maxHp;
         health = maxHp;
-
-        super(x, y, size.width, size.height);
     }
 
     // Called from GamePanel, updates the current location of the enemy based on gravity and water
@@ -71,7 +71,7 @@ public abstract class Enemy extends Rectangle {
         }
         
         // Only use air physics if not swimming
-        if (inAir && !isSwimming) {
+        if (offGround && !isSwimming) {
             yVelocity *= GamePanel.AIR_DRAG; // Apply drag on both axes
             xVelocity *= GamePanel.AIR_DRAG;
         }
@@ -92,7 +92,7 @@ public abstract class Enemy extends Rectangle {
         // Check whether Perry is in water and set swimming status accordingly
         isSwimming = map.isInLiquid(this);
         // Check whether Perry is standing on terrain and set inAir status accordingly
-        inAir = !map.isStandingOnTerrain(this);
+        offGround = !map.isStandingOnTerrain(this);
 
         // Quick checks for if the enemy collides with the sides of the screen - shouldn't happen in a cave world
         if (x < 0) {
@@ -110,7 +110,7 @@ public abstract class Enemy extends Rectangle {
         if (y + height > map.getWorldHeight()) {
             y = map.getWorldHeight() - height;
             yVelocity = 0;
-            inAir = false;
+            offGround = false;
             // Kill the enemy here too
         }
 

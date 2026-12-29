@@ -1,10 +1,10 @@
-package player;
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/28
+Date modified: 2026/12/29
 Description: Player class represents player-controlled Perry.
     Child of Rectangle to allow for easy drawing and collision detection.
 */
+package player;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -45,13 +45,11 @@ public class Player extends Rectangle {
 
     // Stores the status of the each key
     private boolean[] movementKeys = new boolean[256];
-    private int dashFrames = 0;
-    private int dashDirection = 0;
-    private int dashCooldownFrames = 0;
-    private int lastHorizontalDirection = -1;
-    
-    // Flag for in air
-    private boolean inAir = true;
+
+    // Player states
+    private boolean offGround = true;
+    private boolean isCrouching = false;
+    private boolean isSwimming = false;
 
     // Jump stuff
     private boolean canJump = true;
@@ -59,9 +57,11 @@ public class Player extends Rectangle {
     private boolean canDoubleJump = false;
     private int coyoteFrames = COYOTE_FRAMES;
 
-    // Player states
-    private boolean isCrouching = false;
-    private boolean isSwimming = false;
+    // Dash stuff
+    private int dashFrames = 0;
+    private int dashDirection = 0;
+    private int dashCooldown = 0;
+    private int lastHorizontalDirection = -1;
 
     // Health stuff
     private static final double MAX_HEALTH = 5;
@@ -71,6 +71,11 @@ public class Player extends Rectangle {
 
     // Player spawn
     private Point spawnPoint = new Point();
+
+    // Combat
+    private Sword currentSword;
+    private int attackCooldown = 0;
+    private int attackFrames = 0;
 
     // Keybinds
     private int leftKey = KeyEvent.VK_A;
@@ -130,7 +135,7 @@ public class Player extends Rectangle {
         }
         
         // Only use air physics if not swimming
-        if (inAir && !isSwimming) {
+        if (offGround && !isSwimming) {
             yVelocity *= GamePanel.AIR_DRAG; // Apply drag on both axes
             xVelocity *= GamePanel.AIR_DRAG;
         }
@@ -151,7 +156,7 @@ public class Player extends Rectangle {
         // Check whether Perry is in water and set swimming status accordingly
         isSwimming = map.isInLiquid(this);
         // Check whether Perry is standing on terrain and set inAir status accordingly
-        inAir = !map.isStandingOnTerrain(this);
+        offGround = !map.isStandingOnTerrain(this);
 
         // A blocked uncrouch should be retried as soon as the player has room.
         if (isCrouching && !movementKeys[crouchKey]) {
@@ -159,7 +164,7 @@ public class Player extends Rectangle {
         }
 
         // Update coyote time
-        if (!inAir && !isSwimming) {
+        if (!offGround && !isSwimming) {
             coyoteFrames = COYOTE_FRAMES;
         } else if (coyoteFrames > 0) {
             coyoteFrames--;
@@ -254,8 +259,8 @@ public class Player extends Rectangle {
         int upDownSwimming = (movementKeys[jumpKey] ? 1 : 0) - (movementKeys[crouchKey] ? 1 : 0);
 
         // Decrement dash cooldown frames if a dash happened recently
-        if (dashCooldownFrames > 0) {
-            dashCooldownFrames--;
+        if (dashCooldown > 0) {
+            dashCooldown--;
         }
 
         // Decrement i-frames if damage happened recently
@@ -263,7 +268,7 @@ public class Player extends Rectangle {
             iFrames--;
         }
 
-        if (dashCooldownFrames == 0 && movementKeys[dashKey]) {
+        if (dashCooldown == 0 && movementKeys[dashKey]) {
             // Set dash direction to direction of motion
             if (xVelocity > 0) {
                 dashDirection = 1;
@@ -276,7 +281,7 @@ public class Player extends Rectangle {
 
             // Start dashing, and set the dash cooldown
             dashFrames = DASH_FRAMES;
-            dashCooldownFrames = DASH_COOLDOWN_FRAMES;
+            dashCooldown = DASH_COOLDOWN_FRAMES;
         }
 
         // Accelerate in the x direction based on key input and conditions
@@ -289,7 +294,7 @@ public class Player extends Rectangle {
             if (isSwimming) {
                 xAcceleration *= GamePanel.WATER_DRAG;
             }
-            if (inAir && !isSwimming) {
+            if (offGround && !isSwimming) {
                 xAcceleration *= X_ACCELERATION_AIR;
             } else {
                 xAcceleration *= X_ACCELERATION_LAND;
@@ -310,20 +315,20 @@ public class Player extends Rectangle {
 
         // Jump on jump press unless current press was already used to jump
         // Allow coyote frames instead of grounded condition
-        if (movementKeys[jumpKey] && canJump && (!inAir || coyoteFrames > 0)) {
+        if (movementKeys[jumpKey] && canJump && (!offGround || coyoteFrames > 0)) {
             yAcceleration = -JUMP_STRENGTH;
             if (isSwimming) {
                 yAcceleration *= GamePanel.WATER_DRAG;
             }
             yVelocity = yAcceleration; // A jump sets velocity instead of subtracting
 
-            inAir = true;
+            offGround = true;
             canJump = false; // Can't jump again until W is released
             coyoteFrames = 0; // Jump has happened, prevent double-jumping with coyote time
         }
 
         // If player has double jump ability and condition is right, perform a double jump on jump press
-        if (movementKeys[jumpKey] && coyoteFrames == 0 && inAir && hasDoubleJump && canDoubleJump && canJump && !isSwimming) {
+        if (movementKeys[jumpKey] && coyoteFrames == 0 && offGround && hasDoubleJump && canDoubleJump && canJump && !isSwimming) {
             yVelocity = -JUMP_STRENGTH;
             if (dashFrames > 0) {
                 dashFrames = 0;
