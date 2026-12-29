@@ -50,17 +50,14 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
 
         this.setFocusable(true); // Make everything in this class appear on the screen
         this.addKeyListener(this); // Start listening for keyboard input
+        this.setPreferredSize(new Dimension(GAME_WIDTH, GAME_HEIGHT));
 
         // I'm making the mouse listener here to avoid making many empty overridden methods
         addMouseListener(new MouseAdapter() {
             public void mousePressed(MouseEvent e) {
-                // On a left click, make Perry attack
-                if (e.getButton() == MouseEvent.BUTTON1) {
-                    perry.mouseClicked(e);
-                }
+                perry.mouseClicked(e);
             }
         });
-        this.setPreferredSize(new Dimension(GAME_WIDTH, GAME_HEIGHT));
 
         // Use threading to make the game run more smoothly - this class runs independently of the others
         gameThread = new Thread(this);
