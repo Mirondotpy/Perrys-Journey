@@ -471,6 +471,10 @@ public class Player extends Rectangle {
         respawnAt(majorSpawnPoint);
     }
 
+    public void clearInvincibilityFrames() {
+        iFrames = 0;
+    }
+
     private void respawnAt(Point respawnPoint) {
         // Spawn the player in the middle of the checkpoint tile
         int spawnXPixels = respawnPoint.x * GameMap.TILE_SIZE + (GameMap.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
