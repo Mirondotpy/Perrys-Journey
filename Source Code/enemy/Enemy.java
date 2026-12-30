@@ -17,8 +17,6 @@ import java.awt.*;
 public abstract class Enemy extends Rectangle {
     // End citation
 
-    protected static final double DETECTION_RANGE = 10 * GameMap.TILE_SIZE;
-
     private final int originalX;
     private final int originalY;
 
@@ -54,7 +52,8 @@ public abstract class Enemy extends Rectangle {
     protected boolean isPlayerInDetectionRange(Player perry) {
         double dx = perry.getCenterX() - getCenterX();
         double dy = perry.getCenterY() - getCenterY();
-        return Math.hypot(dx, dy) <= DETECTION_RANGE;
+        return Math.abs(dx) <= GamePanel.GAME_WIDTH / 2.0
+            && Math.abs(dy) <= GamePanel.GAME_HEIGHT / 2.0;
     }
 
     protected boolean isAtOriginalPosition() {
