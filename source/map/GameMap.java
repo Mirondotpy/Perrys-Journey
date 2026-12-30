@@ -380,7 +380,7 @@ public class GameMap {
     private void loadTilemap() {
         // From GitHub Copilot
         String tilemapFile = "tilemap.txt";
-        Path mapPath = Paths.get("World Data", tilemapFile);
+        Path mapPath = Paths.get("world-data", tilemapFile);
 
         // Catch invalid path if the file is moved or renamed
         if (mapPath == null) {
