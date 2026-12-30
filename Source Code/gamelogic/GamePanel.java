@@ -46,8 +46,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
         // Initialise player
         perry = new Player(0,0);
         perry.setMajorSpawnPoint(map.getStartPoint());
-        perry.respawn();
-        perry.clearInvincibilityFrames();
+        perry.respawnAtMinor();
 
         this.setFocusable(true); // Make everything in this class appear on the screen
         this.addKeyListener(this); // Start listening for keyboard input
