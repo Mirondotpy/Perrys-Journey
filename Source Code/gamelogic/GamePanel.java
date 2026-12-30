@@ -38,6 +38,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public Graphics graphics;
     public Player perry;
     public ArrayList<Enemy> enemies = new ArrayList<Enemy>();
+    // Arena enemies are tracked separately from ordinary map enemies.
+    public ArrayList<Enemy> arenaEnemies = new ArrayList<Enemy>();
     public GameMap map;
 
     public GamePanel() {
@@ -95,11 +97,31 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public void moveEntities() {
         perry.move(map);
 
+        for (Enemy enemy : map.takePendingArenaEnemies()) {
+            enemies.add(enemy);
+            arenaEnemies.add(enemy);
+        }
+
         // Remove all dead enemies from the list
         enemies.removeIf(enemy -> enemy.getHealth() <= 0);
 
         for (Enemy enemy : enemies) {
             enemy.move(map, perry);
+        }
+
+        for (Enemy enemy : arenaEnemies) {
+            if (enemy.getHealth() <= 0) {
+                // Register exact arena instances only, not every dead enemy.
+                map.registerDefeatedArenaEnemy(enemy);
+            }
+        }
+        arenaEnemies.removeIf(enemy -> enemy.getHealth() <= 0);
+
+        if (map.isActiveArenaComplete()) {
+            // The active arena's configured enemy count has been defeated.
+            System.out.println("Arena completion condition reached.");
+            map.completeArena();
+            arenaEnemies.clear();
         }
     }
 
