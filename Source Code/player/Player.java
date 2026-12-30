@@ -220,7 +220,7 @@ public class Player extends Rectangle {
         }
         if (y + height > map.getWorldHeight()) {
             y = map.getWorldHeight() - height;
-            respawn(); // Player fell out of the world, respawn them
+            respawnAtMinor(); // Player fell out of the world, respawn them
         }
 
         // Update minor and major checkpoints when their tiles are touched.
@@ -242,7 +242,7 @@ public class Player extends Rectangle {
 
         // Respawn the player if touching void
         if (map.isInVoid(this)) {
-            respawn();
+            respawnAtMinor();
         }
     }
 
@@ -415,7 +415,7 @@ public class Player extends Rectangle {
         }
 
         if (movementKeys[KeyEvent.VK_R]) {
-            respawn();
+            respawnAtMinor();
         }
     }
 
@@ -469,16 +469,12 @@ public class Player extends Rectangle {
         hasDoubleJump = true;
     }
 
-    public void respawn() {
+    public void respawnAtMinor() {
         respawnAt(minorSpawnPoint);
     }
 
-    public void respawnAtMajorCheckpoint() {
+    public void respawnAtMajor() {
         respawnAt(majorSpawnPoint);
-    }
-
-    public void clearInvincibilityFrames() {
-        iFrames = 0;
     }
 
     private void respawnAt(Point respawnPoint) {
@@ -489,11 +485,11 @@ public class Player extends Rectangle {
         x = spawnXPixels;
         y = spawnYPixels;
 
-        // Reset velocity and dash, and apply i-frames
+        // Reset velocity and dash
         xVelocity = 0;
         yVelocity = 0;
         dashFrames = 0;
-        iFrames = I_FRAMES;
+        // iFrames = I_FRAMES;
 
         // Reset health
         health = MAX_HEALTH;
@@ -519,7 +515,7 @@ public class Player extends Rectangle {
             iFrames = I_FRAMES;
         }
         if (health <= 0) {
-            respawnAtMajorCheckpoint();
+            respawnAtMajor();
         }
     }
 }

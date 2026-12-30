@@ -17,7 +17,7 @@ public enum Tile {
 
     STARTPOINT('@', Type.PASSABLE, Color.green),
     CHECKPOINT('!', Type.PASSABLE, Color.green),
-    MINORCHECKPOINT('?', Type.PASSABLE, Color.green),
+    MINORCHECKPOINT('?', Type.PASSABLE, new Color(0, 255, 170)),
 
     // Arena entrance and exit walls are configured in the tilemap.
     // They are passable until the arena activates, when they become solid.

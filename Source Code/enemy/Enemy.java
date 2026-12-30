@@ -61,7 +61,7 @@ public abstract class Enemy extends Rectangle {
         return Math.abs(x - originalX) <= 1 && Math.abs(y - originalY) <= 1;
     }
 
-    protected void moveTowardOriginalPosition(double acceleration) {
+    protected void moveTowardOriginalPosition(double xAcceleration) {
         if (isAtOriginalPosition()) {
             xVelocity = 0;
             yVelocity = 0;
@@ -69,9 +69,9 @@ public abstract class Enemy extends Rectangle {
         }
 
         if (x < originalX) {
-            xVelocity += acceleration;
+            xVelocity += xAcceleration;
         } else if (x > originalX) {
-            xVelocity -= acceleration;
+            xVelocity -= xAcceleration;
         }
     }
 
