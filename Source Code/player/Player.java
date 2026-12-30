@@ -489,7 +489,6 @@ public class Player extends Rectangle {
         xVelocity = 0;
         yVelocity = 0;
         dashFrames = 0;
-        // iFrames = I_FRAMES;
 
         // Reset health
         health = MAX_HEALTH;
