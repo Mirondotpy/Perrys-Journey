@@ -1,8 +1,8 @@
 /*
 Authors: Miron Attard
 Date modified: 2026/12/28
-Description: Bat class defines the Bat enemy type - can fly and has a dash attack
-    Child of Enemy to inherit all shared enemy properties
+Description: Bat class defines the Bat enemy type - can fly and has a dash attack.
+    Child of Enemy to inherit all shared enemy properties.
 */
 
 package enemy;
@@ -10,6 +10,7 @@ package enemy;
 import gamelogic.GamePanel;
 import map.GameMap;
 import player.Player;
+import projectile.Projectile;
 
 import java.awt.*;
 
@@ -87,7 +88,11 @@ public class Bat extends Enemy {
         perry.damage(1);
     }
 
-    public void specialAbility() {
+    // Bats don't have a special ability
+    public void specialAbility() {}
 
+    // Bats don't shoot projectiles
+    public Projectile[] shootProjectiles() {
+        return new Projectile[0];
     }
 }

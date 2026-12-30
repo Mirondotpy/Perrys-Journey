@@ -1,8 +1,8 @@
 /*
 Authors: Miron Attard
-Date modified: 2026/12/28
-Description: Goblin class defines the Goblin enemy type - has a melee attack and moves fast
-    Child of Enemy to inherit all shared enemy properties
+Date modified: 2026/12/30
+Description: Goblin class defines the Goblin enemy type - has a melee attack and moves fast.
+    Child of Enemy to inherit all shared enemy properties.
 */
 
 package enemy;
@@ -10,6 +10,7 @@ package enemy;
 import gamelogic.GamePanel;
 import map.GameMap;
 import player.Player;
+import projectile.Projectile;
 
 import java.awt.*;
 
@@ -85,7 +86,11 @@ public class Goblin extends Enemy {
         perry.damage(1);
     }
 
-    public void specialAbility() {
+    // Goblins don't have a special ability
+    public void specialAbility() {}
 
+    // Goblins don't shoot any projectiles
+    public Projectile[] shootProjectiles() {
+        return new Projectile[0];
     }
 }

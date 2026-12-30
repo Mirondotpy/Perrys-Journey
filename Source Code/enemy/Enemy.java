@@ -10,6 +10,7 @@ package enemy;
 import gamelogic.GamePanel;
 import map.*;
 import player.Player;
+import projectile.Projectile;
 
 import java.awt.*;
 
@@ -17,6 +18,7 @@ import java.awt.*;
 public abstract class Enemy extends Rectangle {
     // End citation
 
+    // Keep track of spawn position
     private final int originalX;
     private final int originalY;
 
@@ -259,5 +261,8 @@ public abstract class Enemy extends Rectangle {
     protected abstract void attack(Player perry);
 
     // Abstract ability method - different enemy types implement it different ways
-    protected abstract void specialAbility();
+    public abstract void specialAbility();
+
+    // Abstract projectile method - different enemy types implement it different ways
+    public abstract Projectile[] shootProjectiles();
 }
