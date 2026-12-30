@@ -229,7 +229,7 @@ public class Player extends Rectangle {
             setMinorSpawnPoint(touchedMinorSpawnPoint);
         }
 
-        Point touchedMajorSpawnPoint = map.getSpawnPointTouching(this, Tile.CHECKPOINT);
+        Point touchedMajorSpawnPoint = map.getSpawnPointTouching(this, Tile.MAJORCHECKPOINT);
         if (touchedMajorSpawnPoint != null) {
             setMajorSpawnPoint(touchedMajorSpawnPoint);
         }
