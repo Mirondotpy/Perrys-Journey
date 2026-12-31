@@ -234,12 +234,6 @@ public class Player extends Rectangle {
             setMajorSpawnPoint(touchedMajorSpawnPoint);
         }
 
-        // Touching an ARENASTART tile activates the matching arena.
-        Point touchedArenaTrigger = map.getArenaTriggerTouching(this);
-        if (touchedArenaTrigger != null) {
-            map.activateArena(touchedArenaTrigger);
-        }
-
         // Respawn the player if touching void
         if (map.isInVoid(this)) {
             respawnAtMinor();

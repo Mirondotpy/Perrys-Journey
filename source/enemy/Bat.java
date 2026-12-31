@@ -29,8 +29,8 @@ public class Bat extends Enemy {
     // Dash has an inaccuracy of 1/8 pi in either direction
     private static final double DASH_INACCURACY = Math.PI/8.0;
 
-    public Bat(int x, int y) {
-        super(x, y, BAT_SIZE, BAT_MAX_HP);
+    public Bat(int x, int y, boolean isArena) {
+        super(x, y, BAT_SIZE, BAT_MAX_HP, isArena);
     }
 
     public void move(GameMap map, Player perry) {

@@ -1,0 +1,12 @@
+{
+    "arenas": [
+        {
+            "id": 1,
+            "bounds": {"x": 178, "y": 96, "width": 27, "height": 9},
+            "enemySpawns": [
+                { "x": 190, "y": 104, "type": "SLIME"}
+            ],
+            "walls": []
+        }
+    ]
+}

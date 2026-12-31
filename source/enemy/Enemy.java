@@ -36,19 +36,27 @@ public abstract class Enemy extends Rectangle {
     protected boolean offGround = false;
     protected boolean isSwimming = false;
 
+    // Controls whether this enemy is part of an arena
+    protected final boolean isArena;
+
     // Health stuff
     protected double maxHealth;
     protected double health;
     private static int I_FRAMES = 30;
     protected int iFrames = 0;
 
-    protected Enemy(int x, int y, Dimension size, double maxHp) {
+    protected Enemy(int x, int y, Dimension size, double maxHp, boolean isArena) {
         super(x, y, size.width, size.height);
         
+        this.isArena = isArena;
         originalX = x;
         originalY = y;
         maxHealth = maxHp;
         health = maxHp;
+    }
+
+    public boolean isFromArena() {
+        return isArena;
     }
 
     protected boolean isPlayerInDetectionRange(Player perry) {

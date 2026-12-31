@@ -39,12 +39,12 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public Player perry;
     public ArrayList<Enemy> enemies = new ArrayList<Enemy>();
     public ArrayList<Projectile> projectiles = new ArrayList<Projectile>();
-    // Arena enemies are tracked separately from ordinary map enemies.
-    public ArrayList<Enemy> arenaEnemies = new ArrayList<Enemy>();
+    public ArenaManager arenaManager;
     public GameMap map;
 
     public GamePanel() {
         map = new GameMap(); // Create the map before determining the player's spawn point
+        arenaManager = new ArenaManager(); // Initialise the arena manager
 
         // Initialise player
         perry = new Player(0,0);
@@ -100,9 +100,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     private void moveEntities() {
         perry.move(map);
 
-        for (Enemy enemy : map.takePendingArenaEnemies()) {
+        for (Enemy enemy : arenaManager.takePendingArenaEnemies()) {
             enemies.add(enemy);
-            arenaEnemies.add(enemy);
         }
 
         for (Enemy enemy : enemies) {
@@ -116,16 +115,19 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
 
     // Removes dead enemies and collided projectiles from their respective lists
     private void removeDeadEntities() {
-        // Remove all dead enemies from the list
-        enemies.removeIf(enemy -> enemy.getHealth() <= 0);
-
-        // Register dead arena enemies, and delete them from the arenaEnemies list too 
-        for (Enemy enemy : arenaEnemies) {
-            if (enemy.getHealth() <= 0) {
-                map.registerDefeatedArenaEnemy(enemy);
+        // Register dead arena enemies 
+        for (Enemy enemy : enemies) {
+            if (enemy.getHealth() <= 0 && enemy.isFromArena()) {
+                boolean arenaIsOver = arenaManager.enemyDefeated();
+                // If that was the last enemy, end the arena
+                if (arenaIsOver) {
+                    arenaManager.endArena(map);
+                }
             }
         }
-        arenaEnemies.removeIf(enemy -> enemy.getHealth() <= 0);
+        
+        // Remove all dead enemies from the list
+        enemies.removeIf(enemy -> enemy.getHealth() <= 0);
 
         projectiles.removeIf(projectile -> {
             for (Rectangle tile : map.nearbyTileBoxes(projectile, Tile.Type.SOLID)) {
@@ -135,13 +137,6 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
             }
             return false;
         });
-
-        if (map.isActiveArenaComplete()) {
-            // The active arena's configured enemy count has been defeated.
-            System.out.println("Arena completion condition reached.");
-            map.completeArena();
-            arenaEnemies.clear();
-        }
     }
 
     // Shoots enemy projectiles and activates special abilities
