@@ -23,6 +23,7 @@ public class ArenaManager {
     // Store completed arena ID's to prevent replaying them
     private final ArrayList<Integer> completedArenas = new ArrayList<Integer>();
     private int enemiesLeft = 0;
+    private final ArrayList<Enemy> pendingArenaEnemies = new ArrayList<Enemy>();
 
     // Constructor loads arenas from JSON
     public ArenaManager() {
@@ -135,6 +136,8 @@ public class ArenaManager {
         activeArena = arena;
         // Sets the enemies left to the number of arena enemies
         enemiesLeft = arena.enemySpawns.size();
+        pendingArenaEnemies.clear();
+        pendingArenaEnemies.addAll(arena.enemySpawns);
         closeArenaExits(map);
     }
 
@@ -152,10 +155,13 @@ public class ArenaManager {
     }
 
     public void endArena(GameMap map) {
-        completedArenas.add(activeArena.id);
-        openArenaExits(map);
-        activeArena = null;
-        enemiesLeft = 0;
+        if (activeArena != null) {
+            completedArenas.add(activeArena.id);
+            openArenaExits(map);
+            activeArena = null;
+            enemiesLeft = 0;
+            pendingArenaEnemies.clear();
+        }
     }
 
     private void openArenaExits(GameMap map) {
@@ -171,12 +177,14 @@ public class ArenaManager {
     }
 
     public Enemy[] takePendingArenaEnemies() {
-        if (activeArena == null) {
+        if (pendingArenaEnemies.isEmpty()) {
             return new Enemy[0];
         }
 
-        Enemy[] pendingEnemies = activeArena.enemySpawns.toArray(Enemy[]::new);
-        activeArena.enemySpawns.clear();
+        // From GitHub Copilot using prompt:
+        // "How can I convert the enemySpawns record to an array of Enemy objects?"
+        Enemy[] pendingEnemies = pendingArenaEnemies.toArray(Enemy[]::new);
+        pendingArenaEnemies.clear();
         return pendingEnemies;
     }
 

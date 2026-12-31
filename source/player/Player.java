@@ -70,6 +70,7 @@ public class Player extends Rectangle {
     private static final int I_FRAMES = 60; // 1 second of invincibility after a hit
     private double health = MAX_HEALTH;
     private int iFrames = 0;
+    private boolean respawnedFromDeath = false;
 
     // Player spawn points
     private Point majorSpawnPoint = new Point();
@@ -501,6 +502,12 @@ public class Player extends Rectangle {
         return health;
     }
 
+    public boolean consumeRespawnedFromDeath() {
+        boolean wasRespawned = respawnedFromDeath;
+        respawnedFromDeath = false;
+        return wasRespawned;
+    }
+
     public void damage(double amt) {
         if (iFrames == 0) {
             health -= amt;
@@ -508,6 +515,7 @@ public class Player extends Rectangle {
             iFrames = I_FRAMES;
         }
         if (health <= 0) {
+            respawnedFromDeath = true;
             respawnAtMajor();
         }
     }
