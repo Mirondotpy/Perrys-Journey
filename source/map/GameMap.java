@@ -1,6 +1,6 @@
 /*
-Author: Miron Attard
-Date modified: 2026/12/28
+Author: Miron Attard, Vishwa Theivendirarajah
+Date modified: 2026/12/31
 Description: Map class loads the world from a text tilemap, and handles collision code and map drawing.
 */
 

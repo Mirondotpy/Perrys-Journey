@@ -1,6 +1,6 @@
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/29
+Date modified: 2026/12/31
 Description: GamePanel class runs the main game loop.
     Child of JPanel because JPanel contains methods for drawing to the screen.
     Implements KeyListener interface to listen for keyboard input.
@@ -116,6 +116,12 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
 
     // Removes dead enemies and collided projectiles from their respective lists
     private void removeDeadEntities() {
+        // If Perry just died, end the current arena
+        if (perry.consumeRespawnedFromDeath()) {
+            arenaManager.endArena(map);
+            enemies.removeIf(enemy -> enemy.isFromArena());
+        }
+
         // Register dead arena enemies 
         for (Enemy enemy : enemies) {
             if (enemy.getHealth() <= 0 && enemy.isFromArena()) {

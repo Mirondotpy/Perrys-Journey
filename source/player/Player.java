@@ -1,6 +1,6 @@
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/29
+Date modified: 2026/12/31
 Description: Player class represents player-controlled Perry.
     Child of Rectangle to allow for easy drawing and collision detection.
 */
@@ -465,13 +465,18 @@ public class Player extends Rectangle {
     }
 
     public void respawnAtMinor() {
+        // Minor respawn doesn't reset health
         respawnAt(minorSpawnPoint);
     }
 
     public void respawnAtMajor() {
+        // Reset health
+        health = MAX_HEALTH;
+
         respawnAt(majorSpawnPoint);
     }
 
+    // Respawns the player at a specified point
     private void respawnAt(Point respawnPoint) {
         // Spawn the player in the middle of the checkpoint tile
         int spawnXPixels = respawnPoint.x * GameMap.TILE_SIZE + (GameMap.TILE_SIZE - Player.PLAYER_SIZE_NORMAL.width)/2;
@@ -484,11 +489,10 @@ public class Player extends Rectangle {
         xVelocity = 0;
         yVelocity = 0;
         dashFrames = 0;
-
-        // Reset health
-        health = MAX_HEALTH;
     }
 
+    // Sets the major and minor spawn points to a specified location,
+    // since a major spawn point is also a minor one.
     public void setMajorSpawnPoint(Point p) {
         majorSpawnPoint = new Point(p);
         minorSpawnPoint = new Point(p);
@@ -502,12 +506,16 @@ public class Player extends Rectangle {
         return health;
     }
 
+    // Checks whether the player just died from losing their health rather than the void
     public boolean consumeRespawnedFromDeath() {
-        boolean wasRespawned = respawnedFromDeath;
-        respawnedFromDeath = false;
-        return wasRespawned;
+        if (respawnedFromDeath) {
+            respawnedFromDeath = false;
+            return true;
+        }
+        return false;
     }
 
+    // Applies damage to the player
     public void damage(double amt) {
         if (iFrames == 0) {
             health -= amt;
