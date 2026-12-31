@@ -10,6 +10,7 @@ import java.awt.*;
 // File in/out code by GitHub Copilot
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -47,11 +48,11 @@ public class ArenaManager {
         private final int id;
         private final Point[] walls;
         private final Rectangle pixelBounds;
-        private final ArrayList<EnemySpawn> enemySpawns = new ArrayList<EnemySpawn>();
+        private final ArrayList<EnemySpawn> enemySpawns;
 
         // Creates an arena definition from its entrance wall, exit wall, and
         // the rectangular area between those walls.
-        private Arena(int id, Point[] walls, Rectangle tileBounds) {
+        private Arena(int id, Point[] walls, Rectangle tileBounds, EnemySpawn[] enemySpawns) {
             this.id = id;
             this.walls = walls;
             this.pixelBounds = new Rectangle(
@@ -59,6 +60,7 @@ public class ArenaManager {
                     tileBounds.y * GameMap.TILE_SIZE,
                     tileBounds.width * GameMap.TILE_SIZE,
                     tileBounds.height * GameMap.TILE_SIZE);
+            this.enemySpawns = new ArrayList<>(Arrays.asList(enemySpawns));
         }
     }
 
@@ -87,12 +89,14 @@ public class ArenaManager {
                 return;
             }
 
+            // Create a new Arena object for each arena in the data
             for (ArenaData data : config.arenas()) {
-                Arena arena = new Arena(data.id(), createPoints(data.walls()), data.bounds());
-
-                for (EnemySpawn spawn : data.enemySpawns()) {
-                    arena.enemySpawns.add(spawn);
-                }
+                Arena arena = new Arena(
+                        data.id(),
+                        createPoints(data.walls()),
+                        data.bounds(),
+                        data.enemySpawnsOrEmpty()
+                    );
 
                 if (arenas.put(data.id(), arena) != null) {
                     throw new IllegalStateException("Duplicate arena id: " + data.id());
@@ -107,10 +111,14 @@ public class ArenaManager {
     private record ArenaConfig(ArenaData[] arenas) {}
 
     private record ArenaData(
-            int id,
-            Rectangle bounds,
-            EnemySpawn[] enemySpawns,
-            int[][] walls) {}
+        int id,
+        Rectangle bounds,
+        EnemySpawn[] enemySpawns,
+        int[][] walls) {
+        EnemySpawn[] enemySpawnsOrEmpty() {
+            return enemySpawns == null ? new EnemySpawn[0] : enemySpawns;
+        }
+    }
 
     private record EnemySpawn(int x, int y, String type) {}
     // End citation from GitHub Copilot
