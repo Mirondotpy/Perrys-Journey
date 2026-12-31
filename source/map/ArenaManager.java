@@ -205,7 +205,7 @@ public class ArenaManager {
         }
     }
 
-    // Converts the enemy 
+    // Converts the stored enemy spawns to an array of Enemy objects
     public Enemy[] takePendingArenaEnemies() {
         if (pendingArenaEnemies.isEmpty()) {
             return new Enemy[0];
