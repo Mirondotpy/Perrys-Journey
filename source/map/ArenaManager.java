@@ -110,11 +110,7 @@ public class ArenaManager {
     // Records for storing arena data, mirroring the structure of the JSON file
     private record ArenaConfig(ArenaData[] arenas) {}
 
-    private record ArenaData(
-        int id,
-        Rectangle bounds,
-        EnemySpawn[] enemySpawns,
-        int[][] walls) {
+    private record ArenaData(int id, Rectangle bounds, EnemySpawn[] enemySpawns, int[][] walls) {
         EnemySpawn[] enemySpawnsOrEmpty() {
             return enemySpawns == null ? new EnemySpawn[0] : enemySpawns;
         }
