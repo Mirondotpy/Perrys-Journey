@@ -99,6 +99,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     // Called every frame from run, calls the move methods in the player and enemies
     private void moveEntities() {
         perry.move(map);
+        arenaManager.startArenaIfPlayerEnters(perry, map);
 
         for (Enemy enemy : arenaManager.takePendingArenaEnemies()) {
             enemies.add(enemy);

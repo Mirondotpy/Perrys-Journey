@@ -20,6 +20,8 @@ public class ArenaManager {
 
     public Arena activeArena = null;
     private final HashMap<Integer, Arena> arenas = new HashMap<Integer, Arena>();
+    // Store completed arena ID's to prevent replaying them
+    private final ArrayList<Integer> completedArenas = new ArrayList<Integer>();
     private int enemiesLeft = 0;
 
     // Constructor loads arenas from JSON
@@ -30,7 +32,7 @@ public class ArenaManager {
     public static class Arena {
         private final int id;
         private final Point[] walls;
-        private final Rectangle tileBounds;
+        private final Rectangle pixelBounds;
         private final ArrayList<Enemy> enemySpawns = new ArrayList<Enemy>();
 
         // Creates an arena definition from its entrance wall, exit wall, and
@@ -38,7 +40,11 @@ public class ArenaManager {
         private Arena(int id, Point[] walls, Rectangle tileBounds) {
             this.id = id;
             this.walls = walls;
-            this.tileBounds = tileBounds;
+            this.pixelBounds = new Rectangle(
+                    tileBounds.x * GameMap.TILE_SIZE,
+                    tileBounds.y * GameMap.TILE_SIZE,
+                    tileBounds.width * GameMap.TILE_SIZE,
+                    tileBounds.height * GameMap.TILE_SIZE);
         }
     }
 
@@ -68,7 +74,7 @@ public class ArenaManager {
             }
 
             for (ArenaData data : config.arenas()) {
-                Arena arena = new Arena(data.id(), data.walls(), data.bounds());
+                Arena arena = new Arena(data.id(), createPoints(data.walls()), data.bounds());
 
                 for (EnemySpawn spawn : data.enemySpawns()) {
                     arena.enemySpawns.add(createEnemy(spawn));
@@ -76,9 +82,6 @@ public class ArenaManager {
 
                 if (arenas.put(data.id(), arena) != null) {
                     throw new IllegalStateException("Duplicate arena id: " + data.id());
-                }
-                if (activeArena == null) {
-                    activeArena = arena;
                 }
             }
         } catch (Exception e) {
@@ -93,31 +96,66 @@ public class ArenaManager {
             int id,
             Rectangle bounds,
             EnemySpawn[] enemySpawns,
-            Point[] walls) {}
+            int[][] walls) {}
 
     private record EnemySpawn(int x, int y, String type) {}
     // End citation from GitHub Copilot
 
+    private Point[] createPoints(int[][] coordinates) {
+        if (coordinates == null) {
+            return new Point[0];
+        }
+
+        Point[] points = new Point[coordinates.length];
+        for (int i = 0; i < coordinates.length; i++) {
+            int[] coordinate = coordinates[i];
+            if (coordinate.length != 2) {
+                throw new IllegalArgumentException("Each wall coordinate must contain x and y");
+            }
+            points[i] = new Point(coordinate[0], coordinate[1]);
+        }
+        return points;
+    }
+
     private Enemy createEnemy(EnemySpawn spawn) {
+        int pixelX = spawn.x() * GameMap.TILE_SIZE;
+        int pixelY = spawn.y() * GameMap.TILE_SIZE;
+
         return switch (spawn.type().toUpperCase()) {
-            case "SLIME" -> new Slime(spawn.x(), spawn.y(), true);
-            case "BAT" -> new Bat(spawn.x(), spawn.y(), true);
-            case "GOBLIN" -> new Goblin(spawn.x(), spawn.y(), true);
+            case "SLIME" -> new Slime(pixelX, pixelY, true);
+            case "BAT" -> new Bat(pixelX, pixelY, true);
+            case "GOBLIN" -> new Goblin(pixelX, pixelY, true);
             default -> throw new IllegalArgumentException("Unknown enemy type: " + spawn.type());
         };
     }
 
+    // Starts an arena with the specified id
     public void startArena(int id, GameMap map) {
         Arena arena = arenas.get(id);
-        if (arena == null) {
-            throw new IllegalArgumentException("Unknown arena id: " + id);
-        }
         activeArena = arena;
+        // Sets the enemies left to the number of arena enemies
+        enemiesLeft = arena.enemySpawns.size();
         closeArenaExits(map);
     }
 
+    public void startArenaIfPlayerEnters(Rectangle playerBounds, GameMap map) {
+        if (activeArena != null) {
+            return;
+        }
+
+        for (Arena arena : arenas.values()) {
+            if (!completedArenas.contains(arena.id) && arena.pixelBounds.intersects(playerBounds)) {
+                startArena(arena.id, map);
+                return;
+            }
+        }
+    }
+
     public void endArena(GameMap map) {
+        completedArenas.add(activeArena.id);
         openArenaExits(map);
+        activeArena = null;
+        enemiesLeft = 0;
     }
 
     private void openArenaExits(GameMap map) {
@@ -133,14 +171,17 @@ public class ArenaManager {
     }
 
     public Enemy[] takePendingArenaEnemies() {
-        return new Enemy[0];
+        if (activeArena == null) {
+            return new Enemy[0];
+        }
+
+        Enemy[] pendingEnemies = activeArena.enemySpawns.toArray(Enemy[]::new);
+        activeArena.enemySpawns.clear();
+        return pendingEnemies;
     }
 
     public boolean enemyDefeated() {
-        enemiesLeft--;
-        if (enemiesLeft == 0) {
-            return true;
-        }
-        return false;
+        enemiesLeft = Math.max(0, enemiesLeft - 1);
+        return enemiesLeft == 0;
     }
 }
