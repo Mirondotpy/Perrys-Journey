@@ -30,7 +30,7 @@ public class ArenaManager {
     // Hashmap maps each arena to its ID 
     private final HashMap<Integer, Arena> arenas = new HashMap<Integer, Arena>();
     // Store completed arena ID's to prevent replaying them
-    // I'm using a set to automatically prevent duplicates and allow for instant lookup
+    // using a set to automatically prevent duplicates and allow for instant lookup
     private final HashSet<Integer> completedArenas = new HashSet<Integer>();
     private int enemiesLeft = 0;
     // Creates a list of spawned arena enemies to pass back to GamePanel
