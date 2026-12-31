@@ -11,14 +11,14 @@ package gamelogic;
 
 import player.*;
 import map.*;
+import enemy.*;
+import projectile.*;
 
 import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
 
 import javax.swing.*;
-
-import enemy.*;
 
 public class GamePanel extends JPanel implements Runnable, KeyListener {
 
@@ -38,6 +38,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public Graphics graphics;
     public Player perry;
     public ArrayList<Enemy> enemies = new ArrayList<Enemy>();
+    public ArrayList<Projectile> projectiles = new ArrayList<Projectile>();
     // Arena enemies are tracked separately from ordinary map enemies.
     public ArrayList<Enemy> arenaEnemies = new ArrayList<Enemy>();
     public GameMap map;
@@ -78,7 +79,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     // End citation
 
     // Call the draw methods in each class to update positions as things move
-    public void draw(Graphics g) {
+    private void draw(Graphics g) {
         // Drawing the map returns newly-spawned enemies
         Enemy[] newEnemies = map.draw(g, perry);
         // Add new enemies to the list
@@ -89,11 +90,14 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
         for (Enemy enemy : enemies) {
             enemy.draw(g, perry);
         }
+        for (Projectile projectile : projectiles) {
+            projectile.draw(g, perry);
+        }
         perry.draw(g);
     }
 
     // Called every frame from run, calls the move methods in the player and enemies
-    public void moveEntities() {
+    private void moveEntities() {
         perry.move(map);
 
         for (Enemy enemy : map.takePendingArenaEnemies()) {
@@ -101,26 +105,54 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
             arenaEnemies.add(enemy);
         }
 
-        // Remove all dead enemies from the list
-        enemies.removeIf(enemy -> enemy.getHealth() <= 0);
-
         for (Enemy enemy : enemies) {
             enemy.move(map, perry);
         }
 
+        for (Projectile projectile : projectiles) {
+            projectile.move(perry);
+        }
+    }
+
+    // Removes dead enemies and collided projectiles from their respective lists
+    private void removeDeadEntities() {
+        // Remove all dead enemies from the list
+        enemies.removeIf(enemy -> enemy.getHealth() <= 0);
+
+        // Register dead arena enemies, and delete them from the arenaEnemies list too 
         for (Enemy enemy : arenaEnemies) {
             if (enemy.getHealth() <= 0) {
-                // Register exact arena instances only, not every dead enemy.
                 map.registerDefeatedArenaEnemy(enemy);
             }
         }
         arenaEnemies.removeIf(enemy -> enemy.getHealth() <= 0);
+
+        projectiles.removeIf(projectile -> {
+            for (Rectangle tile : map.nearbyTileBoxes(projectile, Tile.Type.SOLID)) {
+                if (projectile.intersects(tile)) {
+                    return true;
+                }
+            }
+            return false;
+        });
 
         if (map.isActiveArenaComplete()) {
             // The active arena's configured enemy count has been defeated.
             System.out.println("Arena completion condition reached.");
             map.completeArena();
             arenaEnemies.clear();
+        }
+    }
+
+    // Shoots enemy projectiles and activates special abilities
+    private void updateEnemyAbilities() {
+        for (Enemy enemy : enemies) {
+            enemy.specialAbility();
+            Projectile[] newProjectiles = enemy.shootProjectiles();
+
+            for (Projectile projectile: newProjectiles) {
+                projectiles.add(projectile);
+            }
         }
     }
 
@@ -141,6 +173,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
             // Only move objects around and update screen if enough time has passed
             if(delta >= 1){
                 moveEntities();
+                removeDeadEntities();
+                updateEnemyAbilities();
                 perry.handlePlayerInput();
                 perry.tryToAttack(enemies);
                 repaint();
