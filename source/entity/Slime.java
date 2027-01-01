@@ -1,6 +1,6 @@
 /*
 Authors: Miron Attard
-Date modified: 2026/12/30
+Date modified: 2026/12/31
 Description: Slime class defines the Slime enemy type - has a melee attack and jumps around.
     Child of Enemy to inherit all shared enemy properties.
 */
@@ -29,6 +29,8 @@ public class Slime extends Enemy {
         super(x, y, SLIME_SIZE, SLIME_MAX_HP, isArena);
     }
 
+    // Moves the Slime towards Perry, jumping randomly and when stuck
+    @Override
     public void move(GameMap map, Player perry) {
         super.move(map, perry);
 
@@ -82,14 +84,18 @@ public class Slime extends Enemy {
         }
     }
 
+    // Damage Perry
+    @Override
     public void attack(Player perry) {
         perry.damage(1);
     }
 
     // Slimes don't have a special ability
+    @Override
     public void specialAbility() {}
 
     // Slimes don't shoot projectiles
+    @Override
     public Projectile[] shootProjectiles() {
         return new Projectile[0];
     }

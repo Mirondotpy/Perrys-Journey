@@ -118,7 +118,7 @@ public class GameMap {
 
     // Searches the tile coordinates overlapping bounds for the requested checkpoint
     // tile type and returns the first matching tile coordinate.
-    public Point getSpawnPointTouching(Rectangle bounds, Tile checkpointType) {
+    public Point getSpawnPointTouching(Entity bounds, Tile checkpointType) {
         // Find the tile coordinates of the bounds
         int startColumn = Math.max(0, bounds.x / TILE_SIZE);
         int endColumn = Math.min(columns - 1, (bounds.x + bounds.width - 1) / TILE_SIZE);
@@ -137,15 +137,9 @@ public class GameMap {
         return null;
     }
 
-    // Draws every tile currently visible from cameraObject's top-left world
-    // position. Spawn tiles become enemies and are converted to air as they appear.
-    public Enemy[] draw(Graphics g, Rectangle cameraObject) {
-        // Define the top left corner of the screen in relation to the world origin
-        Point topLeft = new Point(
-            cameraObject.x + cameraObject.width / 2 - GamePanel.GAME_WIDTH / 2,
-            cameraObject.y + cameraObject.height / 2 - GamePanel.GAME_HEIGHT / 2
-        );
-
+    // Draws every tile currently visible. Spawn tiles become enemies and are converted to air as they appear.
+    public Enemy[] draw(Graphics g, Point topLeft) {
+        // Create a list of new enemies to spawn
         ArrayList<Enemy> spawnedEnemies = new ArrayList<Enemy>();
 
         // Define the bounds to draw, rounding up in every direction to get partial tiles

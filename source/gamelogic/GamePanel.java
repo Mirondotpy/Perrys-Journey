@@ -80,20 +80,26 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
 
     // Call the draw methods in each class to update positions as things move
     private void draw(Graphics g) {
+        // Define the top left corner of the screen in relation to the world origin
+        Point topLeft = new Point(
+            (int)perry.getCenterX() - GamePanel.GAME_WIDTH / 2,
+            (int)perry.getCenterY() - GamePanel.GAME_HEIGHT / 2
+        );
+
         // Drawing the map returns newly-spawned enemies
-        Enemy[] newEnemies = map.draw(g, perry);
+        Enemy[] newEnemies = map.draw(g, topLeft);
         // Add new enemies to the list
         for (Enemy enemy : newEnemies) {
             enemies.add(enemy);
         }
 
         for (Enemy enemy : enemies) {
-            enemy.draw(g, perry);
+            enemy.draw(g, topLeft);
         }
         for (Projectile projectile : projectiles) {
-            projectile.draw(g, perry);
+            projectile.draw(g, topLeft);
         }
-        perry.draw(g);
+        perry.draw(g, topLeft);
     }
 
     // Called every frame from run, calls the move methods in the player and enemies

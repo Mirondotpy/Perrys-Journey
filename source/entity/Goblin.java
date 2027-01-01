@@ -1,6 +1,6 @@
 /*
 Authors: Miron Attard
-Date modified: 2026/12/30
+Date modified: 2026/12/31
 Description: Goblin class defines the Goblin enemy type - has a melee attack and moves fast.
     Child of Enemy to inherit all shared enemy properties.
 */
@@ -28,6 +28,8 @@ public class Goblin extends Enemy {
         super(x, y, GOBLIN_SIZE, GOBLIN_MAX_HP, isArena);
     }
 
+    // Moves the Goblin towards Perry, jumping if stuck
+    @Override
     public void move(GameMap map, Player perry) {
         super.move(map, perry);
 
@@ -81,14 +83,18 @@ public class Goblin extends Enemy {
         }
     }
 
+    // Damage Perry
+    @Override
     public void attack(Player perry) {
         perry.damage(1);
     }
 
     // Goblins don't have a special ability
+    @Override
     public void specialAbility() {}
 
     // Goblins don't shoot any projectiles
+    @Override
     public Projectile[] shootProjectiles() {
         return new Projectile[0];
     }

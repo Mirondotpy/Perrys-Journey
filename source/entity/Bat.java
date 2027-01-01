@@ -1,6 +1,6 @@
 /*
 Authors: Miron Attard
-Date modified: 2026/12/28
+Date modified: 2026/12/31
 Description: Bat class defines the Bat enemy type - can fly and has a dash attack.
     Child of Enemy to inherit all shared enemy properties.
 */
@@ -33,6 +33,8 @@ public class Bat extends Enemy {
         super(x, y, BAT_SIZE, BAT_MAX_HP, isArena);
     }
 
+    // Moves the Bat towards Perry through the air
+    @Override
     public void move(GameMap map, Player perry) {
         super.move(map, perry);
         offGround = true; // Bats fly, so they're always in air
@@ -84,14 +86,18 @@ public class Bat extends Enemy {
         }
     }
 
+    // Damage Perry
+    @Override
     public void attack(Player perry) {
         perry.damage(1);
     }
 
     // Bats don't have a special ability
+    @Override
     public void specialAbility() {}
 
     // Bats don't shoot projectiles
+    @Override
     public Projectile[] shootProjectiles() {
         return new Projectile[0];
     }

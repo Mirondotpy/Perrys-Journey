@@ -34,18 +34,24 @@ public abstract class Entity extends Rectangle {
     // Health stuff
     protected double maxHealth;
     protected double health;
-    private static final int I_FRAMES = 60;
+    private final int iFrameLength;
     protected int iFrames = 0;
 
-    protected Entity(int x, int y, Dimension size, double maxHp) {
+    protected Entity(int x, int y, Dimension size, double maxHp, int iFrameLength) {
         super(x, y, size.width, size.height);
 
+        // Sets the i-frame length for this entity
+        this.iFrameLength = iFrameLength;
         maxHealth = maxHp;
         health = maxHp;
     }
 
     // Called from GamePanel, updates the current location of the enemy based on gravity and water
-    public void move(GameMap map, Player perry) {
+    public void move(GameMap map) {
+        // Decrement i-frames if damage happened recently
+        if (iFrames > 0) {
+            iFrames--;
+        }
 
         // Record the previous position
         previousX = x;
@@ -84,18 +90,23 @@ public abstract class Entity extends Rectangle {
         checkCollision(map);
     }
 
-    // Called from GamePanel, handles collisions with tiles, and passes in the map to access them.
+    // Called from GamePanel - handles collisions with tiles and passes in the map to access them.
     protected void checkCollision(GameMap map) {
+        boolean wasOffGround = offGround;
+
         // Resolve collisions on each axis
-        collideX(map, 0);
+        collideX(map, getWallVelocity());
         collideY(map);
 
-        // Check whether object is in water and set swimming status accordingly
+        // Check whether entity is in water and set swimming status accordingly
         isSwimming = map.isInLiquid(this);
-        // Check whether object is standing on terrain and set inAir status accordingly
+        // Check whether entity is standing on terrain and set inAir status accordingly
         offGround = !map.isStandingOnTerrain(this);
+        if (wasOffGround && !offGround) {
+            onGroundHit();
+        }
 
-        // Quick checks for if the enemy collides with the sides of the screen - shouldn't happen in a cave world
+        // Quick checks for if the entity collides with the sides of the screen - shouldn't happen in a cave world
         if (x < 0) {
             x = 0;
             xVelocity = 0;
@@ -112,14 +123,16 @@ public abstract class Entity extends Rectangle {
             y = map.getWorldHeight() - height;
             yVelocity = 0;
             offGround = false;
-            // Kill the enemy here too
-        }
-
-        // Kill the enemy if in the void
-        if (map.isInVoid(this)) {
-            // Nothing for now
         }
     }
+
+    // Called when the entity transitions from off-ground to grounded.
+    protected void onGroundHit() {}
+
+    // Gets the added velocity for entering a gap while falling - 0 by default
+    protected double getWallVelocity() {
+        return 0;
+    }    
 
     private void collideX(GameMap map, double wallVelocity) {
         // Handle collisions in the x direction with each nearby tile
@@ -129,7 +142,7 @@ public abstract class Entity extends Rectangle {
                 // Does the previous position of the player overlap this tile vertically?
                 // This makes sure that horizontal collisions aren't activated when falling on the floor
                 if (previousY + this.height > tile.y && previousY < tile.y + tile.height) {
-                    // Set the player's x position to just touch the side of the tile based on the direction they're travelling
+                    // Set x position to just touch the side of the tile based on the direction of travel
                     if (previousX + this.width <= tile.x) { // Moving right
                         x = tile.x - this.width;
                         // Wall velocity allows making it into small gaps when falling
@@ -168,7 +181,8 @@ public abstract class Entity extends Rectangle {
     }
 
     // Called from the GamePanel class, draws the entity to the screen
-    public abstract void draw(Graphics g);
+    // Abstract class so each type has to implement it
+    public abstract void draw(Graphics g, Point topLeft);
 
     public double getHealth() {
         return health;
@@ -178,7 +192,7 @@ public abstract class Entity extends Rectangle {
         if (iFrames == 0) {
             health -= amt;
             // Set i-frames when damage is taken
-            iFrames = I_FRAMES;
+            iFrames = iFrameLength;
         }
     }
 }
