@@ -201,6 +201,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
                 }
                 // Give Perry the double jump ability when the Golem is defeated
                 if (enemy instanceof Golem) {
+                    perry.setSword(Sword.GOLEM_SWORD);
                     perry.activateDoubleJump();
                 }
             }

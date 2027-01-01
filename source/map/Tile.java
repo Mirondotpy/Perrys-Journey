@@ -22,6 +22,7 @@ public enum Tile {
     SLIME('s', Type.SPAWN, Color.black),
     BAT('b', Type.SPAWN, Color.black),
     GOBLIN('g', Type.SPAWN, Color.black),
+    DRYAD('d', Type.SPAWN, Color.black),
     GOLEM('G', Type.SPAWN, Color.black);
 
     // Define tile properties

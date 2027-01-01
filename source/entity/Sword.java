@@ -8,7 +8,8 @@ package entity;
 import map.GameMap;
 
 public enum Sword {
-    DEFAULT(1, GameMap.TILE_SIZE, 8, 30, 4);
+    DEFAULT(1, GameMap.TILE_SIZE, 8, 30, 4),
+    GOLEM_SWORD(1.5, GameMap.TILE_SIZE*3/2, 12, 50, 6);
 
     private double damage;
     private int hitboxSize;

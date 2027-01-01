@@ -18,7 +18,7 @@ public class Dryad extends Enemy {
     
     // Properties of a Slime
     private static final Dimension DRYAD_SIZE = new Dimension(24, 50);
-    private static final double DRYAD_MAX_HP = 3;
+    private static final double DRYAD_MAX_HP = 5;
 
     // Teleport and projectile stuff
     private static final double TELEPORT_CHANCE = 0.03;
@@ -31,6 +31,16 @@ public class Dryad extends Enemy {
         super(x, y, DRYAD_SIZE, DRYAD_MAX_HP, isArena);
     }
 
+    @Override
+    public void move(GameMap map, Player perry) {
+        super.move(map, perry);
+        
+        // Decrement the projectile cooldown
+        if (projectileCooldown > 0) {
+            projectileCooldown--;
+        } 
+    }
+
     // Dryads don't have a melee atack
     @Override
     public void attack(Player perry) {}
@@ -41,7 +51,7 @@ public class Dryad extends Enemy {
         if (projectileCooldown == 0) {
             projectileCooldown = PROJECTILE_COOLDOWN;
 
-            double direction = Math.atan2(perry.getCenterX() - getCenterX(), perry.getCenterY() - getCenterY());
+            double direction = Math.atan2(perry.getCenterY() - getCenterY(), perry.getCenterX() - getCenterX());
             // Center the projectile on the Dryad.
             int projectileX = (int) getCenterX() - GolemProjectile.SIZE / 2;
             int projectileY = (int) getCenterY() - GolemProjectile.SIZE / 2;

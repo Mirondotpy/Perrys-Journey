@@ -48,11 +48,11 @@ public class Bat extends Enemy {
         }
 
         // If touching player, attack them
-        if (isPlayerInDetectionRange(perry) && this.intersects(perry)) {
+        if (canSeePlayer(perry) && this.intersects(perry)) {
             attack(perry);
         }
         // Otherwise, try to move towards the player while in range
-        else if (isPlayerInDetectionRange(perry)) {
+        else if (canSeePlayer(perry)) {
             // Try to dash randomly
             if (Math.random() < DASH_CHANCE && dashCooldown == 0) {
                 double dx = perry.getCenterX() - this.getCenterX();

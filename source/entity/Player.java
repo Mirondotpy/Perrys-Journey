@@ -343,6 +343,10 @@ public class Player extends Entity {
         }
     }
     
+    public void setSword(Sword sword) {
+        currentSword = sword;
+    }
+
     // Called when the double jump ability is gained
     public void activateDoubleJump() {
         hasDoubleJump = true;

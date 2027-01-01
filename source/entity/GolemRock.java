@@ -77,7 +77,7 @@ public class GolemRock extends Enemy {
             jumpCooldown--;
         }
 
-        boolean inProjectileRange = isPlayerInDetectionRange(perry)
+        boolean inProjectileRange = canSeePlayer(perry)
             && Math.abs(perry.getCenterX() - getCenterX()) <= PROJECTILE_RANGE;
         boolean inFleeRange = Math.abs(perry.getCenterX() - getCenterX()) <= FLEE_RANGE;
 

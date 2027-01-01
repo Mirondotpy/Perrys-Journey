@@ -34,7 +34,7 @@ public class Goblin extends Enemy {
 
         double xAcceleration;
 
-        boolean playerInRange = isPlayerInDetectionRange(perry);
+        boolean playerInRange = canSeePlayer(perry);
 
         // If player is close, attack them
         if (playerInRange && this.intersects(perry)) {

@@ -39,7 +39,8 @@ public abstract class Enemy extends Entity {
         return isArena;
     }
 
-    protected boolean isPlayerInDetectionRange(Player perry) {
+    // Checks whether the player is on screen
+    protected boolean canSeePlayer(Player perry) {
         double dx = perry.getCenterX() - getCenterX();
         double dy = perry.getCenterY() - getCenterY();
         return Math.abs(dx) <= GamePanel.GAME_WIDTH / 2.0
