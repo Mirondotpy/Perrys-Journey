@@ -10,7 +10,6 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 
-import gamelogic.GamePanel;
 import map.GameMap;
 import map.Tile;
 import projectile.Projectile;

@@ -42,7 +42,6 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public ArenaManager arenaManager;
     public GameMap map;
     
-    private boolean bossBarVisible;
     // Boss health-bar dimensions and the Golem's 20-point maximum health.
     private static final int BOSS_BAR_WIDTH = 560;
     private static final int BOSS_BAR_HEIGHT = 28;
@@ -107,6 +106,41 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
             projectile.draw(g, topLeft);
         }
         perry.draw(g, topLeft);
+        drawGolemHealthBar(g);
+    }
+
+    // Draw the Golem's shared health bar across both phases.
+    private void drawGolemHealthBar(Graphics g) {
+        Golem golem = null;
+        for (Enemy enemy : enemies) {
+            if (enemy instanceof Golem currentGolem) {
+                golem = currentGolem;
+                break;
+            }
+        }
+
+        if (golem == null) {
+            return;
+        }
+
+        int barX = (GAME_WIDTH - BOSS_BAR_WIDTH) / 2;
+        int barY = BOSS_BAR_TOP;
+        double healthRatio = Math.max(0, golem.getHealth()) / GOLEM_MAX_HEALTH;
+        int fillWidth = (int) (BOSS_BAR_WIDTH * healthRatio);
+
+        g.setColor(Color.darkGray);
+        g.fillRect(barX, barY, BOSS_BAR_WIDTH, BOSS_BAR_HEIGHT);
+        g.setColor(Color.red);
+        g.fillRect(barX, barY, fillWidth, BOSS_BAR_HEIGHT);
+        g.setColor(Color.black);
+        g.drawRect(barX, barY, BOSS_BAR_WIDTH, BOSS_BAR_HEIGHT);
+
+        g.setFont(g.getFont().deriveFont(Font.BOLD, 18f));
+        FontMetrics metrics = g.getFontMetrics();
+        String title = "Golem";
+        int titleX = barX + (BOSS_BAR_WIDTH - metrics.stringWidth(title)) / 2;
+        int titleY = barY + (BOSS_BAR_HEIGHT + metrics.getAscent() - metrics.getDescent()) / 2;
+        g.drawString(title, titleX, titleY);
     }
 
     // Called every frame from run, calls the move methods in the player and enemies
