@@ -1,24 +1,19 @@
+/*
+Authors: Vishwa Theivendirarajah, Miron Attard
+Date modified: 2027/1/1
+Description: Golem class defines the Golem boss's first phase - has punch and slam attacks.
+    Child of Enemy to inherit all shared enemy properties.
+*/
+
 package entity;
 
-// Java AWT Rectangle and Graphics documentation:
-// https://docs.oracle.com/en/java/javase/17/docs/api/java.desktop/java/awt/Rectangle.html
-// https://docs.oracle.com/en/java/javase/17/docs/api/java.desktop/java/awt/Graphics.html
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.Point;
-import java.awt.Rectangle;
+import java.awt.*;
 import java.util.ArrayList;
 
 import map.GameMap;
 import map.Tile;
 import projectile.Projectile;
 
-/*
- * Golem miniboss.
- * Uses Enemy's shared movement/collision behavior and adds targeting,
- * a ground-level slam, and slam-arm rendering.
- */
 public class Golem extends Enemy {
     // Golem hitbox and combat constants.
     private static final Dimension GOLEM_SIZE = new Dimension(96, 240);
@@ -118,12 +113,6 @@ public class Golem extends Enemy {
             perry.damage(CONTACT_DAMAGE);
         }
 
-        // Return to the spawn position while Perry is outside detection range.
-        if (!isPlayerInDetectionRange(perry)) {
-            moveTowardOriginalPosition(X_ACCELERATION);
-            return;
-        }
-
         // Slam only when Perry is at the Golem's ground level and within range.
         boolean isAtSameLevel = Math.abs((y + height) - (perry.y + perry.height)) <= SAME_LEVEL_TOLERANCE;
         boolean isInSlamRange = Math.abs(perry.getCenterX() - getCenterX()) <= SLAM_RANGE;
@@ -155,18 +144,10 @@ public class Golem extends Enemy {
 
     // Launch two rocks from the Golem toward opposite locations in the map area.
     private void explodeIntoRocks(GameMap map) {
-        int launchDistance = 320;
         for (int index = 0; index < 2; index++) {
             int direction = index == 0 ? -1 : 1;
-            int destinationX = x + direction * launchDistance;
-            int destinationY = y + height / 2 - GolemRock.ROCK_SIZE.height / 2;
-            destinationX = Math.max(0, Math.min(destinationX,
-                map.getWorldWidth() - GolemRock.ROCK_SIZE.width));
-            destinationY = Math.max(0, Math.min(destinationY,
-                map.getWorldHeight() - GolemRock.ROCK_SIZE.height));
-            pendingRocks.add(new GolemRock(x + width / 2 - GolemRock.ROCK_SIZE.width / 2,
-                y + height / 2 - GolemRock.ROCK_SIZE.height / 2,
-                destinationX, destinationY, this, isArena));
+
+            pendingRocks.add(new GolemRock(x + width / 2 - GolemRock.ROCK_SIZE.width / 2, y + height / 2 - GolemRock.ROCK_SIZE.height / 2, direction, this, isArena));
         }
         secondPhaseDelay = -1;
     }

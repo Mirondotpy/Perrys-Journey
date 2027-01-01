@@ -93,7 +93,7 @@ public class ArenaManager {
             for (ArenaData data : config.arenas()) {
                 Arena arena = new Arena(
                         data.id(),
-                        createPoints(data.walls()),
+                        createPoints(data.walls(), new Point(data.bounds().x, data.bounds().y)),
                         data.bounds(),
                         data.enemySpawnsOrEmpty()
                     );
@@ -119,12 +119,12 @@ public class ArenaManager {
     private record EnemySpawn(int x, int y, String type) {}
     // End citation from GitHub Copilot
 
-    // Takes the array of coords from the JSON and converts it into an array of Point objects
-    private Point[] createPoints(int[][] coordinates) {
+    // Converts relative JSON coordinates into world tile coordinates.
+    private Point[] createPoints(int[][] coordinates, Point origin) {
         if (coordinates == null) {
             return new Point[0];
         }
-
+        
         Point[] points = new Point[coordinates.length];
         for (int i = 0; i < coordinates.length; i++) {
             int[] coordinate = coordinates[i];
@@ -132,7 +132,9 @@ public class ArenaManager {
             if (coordinate.length != 2) {
                 throw new IllegalArgumentException("Each wall coordinate must contain x and y");
             }
-            points[i] = new Point(coordinate[0], coordinate[1]);
+            points[i] = new Point(
+                    origin.x + coordinate[0],
+                    origin.y + coordinate[1]);
         }
         return points;
     }
@@ -157,13 +159,18 @@ public class ArenaManager {
         Arena arena = arenas.get(id);
         activeArena = arena;
 
+        enemiesLeft = 0;
+
         // Refreshes the pending enemy spawns and spawns them
         pendingArenaEnemies.clear();
         for (EnemySpawn spawn : arena.enemySpawns) {
             pendingArenaEnemies.add(createEnemy(spawn));
+            enemiesLeft++;
+            // Take into account the two rocks the Golem later spawns
+            if (spawn.type.equals("GOLEM")) {
+                enemiesLeft += 2;
+            }
         }
-        enemiesLeft = pendingArenaEnemies.size();
-
         // Closes the arena's exits
         closeArenaExits(map);
     }

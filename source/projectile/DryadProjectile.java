@@ -13,7 +13,7 @@ import entity.Player;
 
 public class DryadProjectile extends Projectile {
 
-    private static final int DRYAD_PROJ_SIZE = 10;
+    public static final int DRYAD_PROJ_SIZE = 10;
     private static final double DRYAD_PROJ_SPEED = 5;
 
     public DryadProjectile(int x, int y, double dir) {

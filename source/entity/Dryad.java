@@ -10,6 +10,7 @@ package entity;
 import gamelogic.GamePanel;
 import map.GameMap;
 import projectile.DryadProjectile;
+import projectile.GolemProjectile;
 
 import java.awt.*;
 
@@ -39,8 +40,13 @@ public class Dryad extends Enemy {
     public DryadProjectile[] shootProjectiles(Player perry) {
         if (projectileCooldown == 0) {
             projectileCooldown = PROJECTILE_COOLDOWN;
-            double direction = Math.atan2(perry.y - this.y, perry.x - this.x);
-            return new DryadProjectile[]{new DryadProjectile(x, y, direction)};
+
+            double direction = Math.atan2(perry.getCenterX() - getCenterX(), perry.getCenterY() - getCenterY());
+            // Center the projectile on the Dryad.
+            int projectileX = (int) getCenterX() - GolemProjectile.SIZE / 2;
+            int projectileY = (int) getCenterY() - GolemProjectile.SIZE / 2;
+
+            return new DryadProjectile[] {new DryadProjectile(projectileX, projectileY, direction)};
         }
         return new DryadProjectile[0];
     }

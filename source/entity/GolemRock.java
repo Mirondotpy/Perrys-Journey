@@ -1,3 +1,10 @@
+/*
+Authors: Vishwa Theivendirarajah, Miron Attard
+Date modified: 2027/1/1
+Description: GolemRock class defines the rocks of the Golem boss's second phase - jumps and shoots projectiles.
+    Child of Enemy to inherit all shared enemy properties.
+*/
+
 package entity;
 
 import java.awt.Dimension;
@@ -8,12 +15,7 @@ import java.util.List;
 import map.GameMap;
 import map.Tile;
 import projectile.GolemProjectile;
-import projectile.Projectile;
 
-/*
- * One of two rocks created when Golem enters its second phase.
- * Uses Enemy movement/collision, jump behavior, and a short-ranged flee state.
- */
 public class GolemRock extends Enemy {
     // Rock dimensions, health, movement, range, and projectile timing.
     public static final Dimension ROCK_SIZE = new Dimension(48, 48);
@@ -27,24 +29,17 @@ public class GolemRock extends Enemy {
     private static final double SEPARATION_ACCELERATION = 0.25;
     private static final double AIR_X_DRAG = 0.94;
     private static final int JUMP_COOLDOWN = 30;
+    private static final double LAUNCH_VELOCITY = 20;
 
     // Cooldown prevents a rock from firing every frame; target is refreshed each move.
     private int projectileCooldown;
     private int jumpCooldown;
-    private Player target;
-    // Launch state sends each rock to a random destination before normal combat starts.
-    private boolean isLaunching = true;
-    private int launchFrames = 60;
-    private int destinationX;
-    private int destinationY;
     private Golem owner;
     private List<GolemRock> nearbyRocks = new ArrayList<>();
 
-    public GolemRock(int x, int y, int destinationX, int destinationY,
-            Golem owner, boolean isArena) {
+    public GolemRock(int x, int y, int direction, Golem owner, boolean isArena) {
         super(x, y, ROCK_SIZE, ROCK_MAX_HP, isArena);
-        this.destinationX = destinationX;
-        this.destinationY = destinationY;
+        xVelocity = direction * LAUNCH_VELOCITY;
         this.owner = owner;
     }
 
@@ -60,23 +55,6 @@ public class GolemRock extends Enemy {
     // Apply inherited gravity/collision, then choose flee, chase, or projectile behavior.
     @Override
     public void move(GameMap map, Player perry) {
-        target = perry;
-
-        if (isLaunching) {
-            // Move in a straight launch path for one second, then begin normal AI.
-            int destinationDeltaX = destinationX - x;
-            int destinationDeltaY = destinationY - y;
-            x += (int) ((double) destinationDeltaX / launchFrames);
-            y += (int) ((double) destinationDeltaY / launchFrames);
-            launchFrames--;
-            if (launchFrames <= 0) {
-                x = destinationX;
-                y = destinationY;
-                isLaunching = false;
-            }
-            return;
-        }
-
         super.move(map, perry);
 
         // Keep rocks separated when they get too close.
@@ -153,23 +131,21 @@ public class GolemRock extends Enemy {
 
     // Fire one cube toward Perry after the cooldown, outside the flee range.
     @Override
-    public Projectile[] shootProjectiles(Player perry) {
-        if (projectileCooldown > 0 || target == null
-            || Math.abs(target.getCenterX() - getCenterX()) > PROJECTILE_RANGE
-            || Math.abs(target.getCenterX() - getCenterX()) <= FLEE_RANGE) {
-            return new Projectile[0];
+    public GolemProjectile[] shootProjectiles(Player perry) {
+        if (projectileCooldown > 0
+            || Math.abs(perry.getCenterX() - getCenterX()) > PROJECTILE_RANGE
+            || Math.abs(perry.getCenterX() - getCenterX()) <= FLEE_RANGE
+        ) {
+            return new GolemProjectile[0];
         }
 
         projectileCooldown = PROJECTILE_COOLDOWN;
-        double direction = Math.atan2(
-            target.getCenterY() - getCenterY(),
-            target.getCenterX() - getCenterX()
+        double direction = Math.atan2(perry.getCenterY() - getCenterY(), perry.getCenterX() - getCenterX()
         );
         // Center the projectile on the rock.
         int projectileX = (int) getCenterX() - GolemProjectile.SIZE / 2;
         int projectileY = (int) getCenterY() - GolemProjectile.SIZE / 2;
-        return new Projectile[] {
-            new GolemProjectile(projectileX, projectileY, direction)
-        };
+
+        return new GolemProjectile[] {new GolemProjectile(projectileX, projectileY, direction)};
     }
 }

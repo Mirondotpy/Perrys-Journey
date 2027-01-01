@@ -43,7 +43,7 @@ public class Player extends Entity {
 
     // Jump stuff
     private boolean canJump = true;
-    private boolean hasDoubleJump = true;
+    private boolean hasDoubleJump = false;
     private boolean canDoubleJump = false;
     private int coyoteFrames = COYOTE_FRAMES;
 
