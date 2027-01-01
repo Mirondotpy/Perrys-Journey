@@ -188,6 +188,7 @@ public abstract class Entity extends Rectangle {
         return health;
     }
 
+    // Apply some amount of damage to the entity
     public void damage(double amt) {
         if (iFrames == 0) {
             health -= amt;

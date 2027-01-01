@@ -171,8 +171,9 @@ public class Player extends Entity {
     }
 
     // Gets the added velocity for entering a gap while falling based on movement keys
+    @Override
     protected double getWallVelocity() {
-        return (movementKeys[rightKey] && !movementKeys[leftKey] ? 1 : 0);
+        return (movementKeys[rightKey] ? 1 : 0) - (movementKeys[leftKey] ? 1 : 0);
     }
 
     // Called from GamePanel, moves player based on input (key presses)
@@ -398,7 +399,7 @@ public class Player extends Entity {
     @Override
     public void damage(double amt) {
         super.damage(amt);
-        
+
         if (health <= 0) {
             respawnedFromDeath = true;
             respawnAtMajor();
