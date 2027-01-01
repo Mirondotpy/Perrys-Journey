@@ -156,7 +156,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     private void updateEnemyAbilities() {
         for (Enemy enemy : enemies) {
             enemy.specialAbility();
-            Projectile[] newProjectiles = enemy.shootProjectiles();
+            Projectile[] newProjectiles = enemy.shootProjectiles(perry);
 
             for (Projectile projectile: newProjectiles) {
                 projectiles.add(projectile);

@@ -9,12 +9,11 @@ package entity;
 
 import gamelogic.GamePanel;
 import map.GameMap;
-import projectile.Projectile;
 
 import java.awt.*;
 
 public class Goblin extends Enemy {
-    // Properties of a Slime
+    // Properties of a Goblin
     private static final Dimension GOBLIN_SIZE = new Dimension(24, 50);
     private static final double GOBLIN_MAX_HP = 5;
 
@@ -92,10 +91,4 @@ public class Goblin extends Enemy {
     // Goblins don't have a special ability
     @Override
     public void specialAbility() {}
-
-    // Goblins don't shoot any projectiles
-    @Override
-    public Projectile[] shootProjectiles() {
-        return new Projectile[0];
-    }
 }

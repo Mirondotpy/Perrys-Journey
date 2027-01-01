@@ -9,7 +9,6 @@ package entity;
 
 import gamelogic.GamePanel;
 import map.GameMap;
-import projectile.*;
 
 import java.awt.*;
 
@@ -93,10 +92,4 @@ public class Slime extends Enemy {
     // Slimes don't have a special ability
     @Override
     public void specialAbility() {}
-
-    // Slimes don't shoot projectiles
-    @Override
-    public Projectile[] shootProjectiles() {
-        return new Projectile[0];
-    }
 }

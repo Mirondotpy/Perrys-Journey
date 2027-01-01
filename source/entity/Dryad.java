@@ -1,0 +1,53 @@
+/*
+Authors: Miron Attard
+Date modified: 2026/12/31
+Description: Dryad class defines the Dryad enemy type - moves by teleporting and shoots projectiles.
+    Child of Enemy to inherit all shared enemy properties.
+*/
+
+package entity;
+
+import gamelogic.GamePanel;
+import map.GameMap;
+import projectile.DryadProjectile;
+
+import java.awt.*;
+
+public class Dryad extends Enemy {
+    
+    // Properties of a Slime
+    private static final Dimension DRYAD_SIZE = new Dimension(24, 50);
+    private static final double DRYAD_MAX_HP = 3;
+
+    // Teleport and projectile stuff
+    private static final double TELEPORT_CHANCE = 0.03;
+    private static final int TELEPORT_COOLDOWN = 300;
+    private int teleportCooldown = 0;
+    private static final int PROJECTILE_COOLDOWN = 30;
+    private int projectileCooldown = 0;
+    
+    public Dryad(int x, int y, boolean isArena) {
+        super(x, y, DRYAD_SIZE, DRYAD_MAX_HP, isArena);
+    }
+
+    // Dryads don't have a melee atack
+    @Override
+    public void attack(Player perry) {}
+
+    // Shoot a dryad projectile at the player
+    @Override
+    public DryadProjectile[] shootProjectiles(Player perry) {
+        if (projectileCooldown == 0) {
+            projectileCooldown = PROJECTILE_COOLDOWN;
+            double direction = Math.atan2(perry.y - this.y, perry.x - this.x);
+            return new DryadProjectile[]{new DryadProjectile(x, y, direction)};
+        }
+        return new DryadProjectile[0];
+    }
+
+    // Teleport to a random spot on the screen
+    @Override
+    public void specialAbility() {
+
+    }
+}

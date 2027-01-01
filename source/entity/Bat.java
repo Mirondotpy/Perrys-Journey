@@ -9,7 +9,6 @@ package entity;
 
 import gamelogic.GamePanel;
 import map.GameMap;
-import projectile.Projectile;
 
 import java.awt.*;
 
@@ -95,10 +94,4 @@ public class Bat extends Enemy {
     // Bats don't have a special ability
     @Override
     public void specialAbility() {}
-
-    // Bats don't shoot projectiles
-    @Override
-    public Projectile[] shootProjectiles() {
-        return new Projectile[0];
-    }
 }

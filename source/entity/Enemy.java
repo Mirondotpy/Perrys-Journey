@@ -141,5 +141,8 @@ public abstract class Enemy extends Entity {
     public abstract void specialAbility();
 
     // Abstract projectile method - different enemy types implement it different ways
-    public abstract Projectile[] shootProjectiles();
+    public Projectile[] shootProjectiles(Player perry) {
+        // Shoot no projectiles by default
+        return new Projectile[0];
+    };
 }
