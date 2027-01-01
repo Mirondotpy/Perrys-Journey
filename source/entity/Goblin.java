@@ -5,11 +5,10 @@ Description: Goblin class defines the Goblin enemy type - has a melee attack and
     Child of Enemy to inherit all shared enemy properties.
 */
 
-package enemy;
+package entity;
 
 import gamelogic.GamePanel;
 import map.GameMap;
-import player.Player;
 import projectile.Projectile;
 
 import java.awt.*;

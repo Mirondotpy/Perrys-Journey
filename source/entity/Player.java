@@ -4,14 +4,14 @@ Date modified: 2026/12/31
 Description: Player class represents player-controlled Perry.
     Child of Rectangle to allow for easy drawing and collision detection.
 */
-package player;
+
+package entity;
 
 import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
 
 import gamelogic.GamePanel;
-import enemy.Enemy;
 import map.*;
 
 public class Player extends Rectangle {

@@ -9,9 +9,7 @@ Description: GamePanel class runs the main game loop.
 
 package gamelogic;
 
-import player.*;
 import map.*;
-import enemy.*;
 import projectile.*;
 
 import java.awt.*;
@@ -19,6 +17,8 @@ import java.awt.event.*;
 import java.util.ArrayList;
 
 import javax.swing.*;
+
+import entity.*;
 
 public class GamePanel extends JPanel implements Runnable, KeyListener {
 

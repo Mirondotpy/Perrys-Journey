@@ -1,106 +1,51 @@
 /*
 Authors: Miron Attard
-Date modified: 2026/12/29
-Description: Enemy abstract class contains shared code for all enemies.
+Date modified: 2026/12/31
+Description: Entity abstract class holds all the shared properties of an entity that's affected by gravity and collides with walls.
     Child of Rectangle to allow for easy drawing and collision detection.
 */
 
-package enemy;
-
-import gamelogic.GamePanel;
-import map.*;
-import player.Player;
-import projectile.Projectile;
+package entity;
 
 import java.awt.*;
 
+import gamelogic.GamePanel;
+import map.GameMap;
+import map.Tile;
+
 // Abstract class syntax from https://www.w3schools.com/java/java_abstract.asp
-public abstract class Enemy extends Rectangle {
+public abstract class Entity extends Rectangle {
     // End citation
 
-    // Keep track of spawn position
-    private final int originalX;
-    private final int originalY;
-
-    // Enemy velocity
+    // Object velocity
     protected double yVelocity;
     protected double xVelocity;
-    // Saves the fractional components of the enemy's position
+    // Saves the fractional components of the object's position
     private double yRemainder = 0;
     private double xRemainder = 0;
-    // Saves the previous position of the enemy for use in collision detection
+    // Saves the previous position of the object for use in collision detection
     protected int previousX = 0;
     protected int previousY = 0;
 
-    // These function the same as the player
+    // Flags for environmental states
     protected boolean offGround = false;
     protected boolean isSwimming = false;
-
-    // Controls whether this enemy is part of an arena
-    protected final boolean isArena;
 
     // Health stuff
     protected double maxHealth;
     protected double health;
-    private static int I_FRAMES = 30;
+    private static final int I_FRAMES = 60;
     protected int iFrames = 0;
 
-    protected Enemy(int x, int y, Dimension size, double maxHp, boolean isArena) {
+    protected Entity(int x, int y, Dimension size, double maxHp) {
         super(x, y, size.width, size.height);
-        
-        this.isArena = isArena;
-        originalX = x;
-        originalY = y;
+
         maxHealth = maxHp;
         health = maxHp;
     }
 
-    public boolean isFromArena() {
-        return isArena;
-    }
-
-    protected boolean isPlayerInDetectionRange(Player perry) {
-        double dx = perry.getCenterX() - getCenterX();
-        double dy = perry.getCenterY() - getCenterY();
-        return Math.abs(dx) <= GamePanel.GAME_WIDTH / 2.0
-            && Math.abs(dy) <= GamePanel.GAME_HEIGHT / 2.0;
-    }
-
-    protected boolean isAtOriginalPosition() {
-        return Math.abs(x - originalX) <= 1 && Math.abs(y - originalY) <= 1;
-    }
-
-    protected void moveTowardOriginalPosition(double xAcceleration) {
-        if (isAtOriginalPosition()) {
-            xVelocity = 0;
-            yVelocity = 0;
-            return;
-        }
-
-        if (x < originalX) {
-            xVelocity += xAcceleration;
-        } else if (x > originalX) {
-            xVelocity -= xAcceleration;
-        }
-    }
-
-    protected void moveTowardOriginalPosition(double xAcceleration, double yAcceleration) {
-        if (isAtOriginalPosition()) {
-            xVelocity = 0;
-            yVelocity = 0;
-            return;
-        }
-
-        xVelocity += Math.signum(originalX - x) * xAcceleration;
-        yVelocity += Math.signum(originalY - y) * yAcceleration;
-    }
-
     // Called from GamePanel, updates the current location of the enemy based on gravity and water
     public void move(GameMap map, Player perry) {
-        // Update i-frames
-        if (iFrames > 0) {
-            iFrames--;
-        }
 
         // Record the previous position
         previousX = x;
@@ -140,14 +85,14 @@ public abstract class Enemy extends Rectangle {
     }
 
     // Called from GamePanel, handles collisions with tiles, and passes in the map to access them.
-    private void checkCollision(GameMap map) {
+    protected void checkCollision(GameMap map) {
         // Resolve collisions on each axis
-        collideX(map);
+        collideX(map, 0);
         collideY(map);
 
-        // Check whether Perry is in water and set swimming status accordingly
+        // Check whether object is in water and set swimming status accordingly
         isSwimming = map.isInLiquid(this);
-        // Check whether Perry is standing on terrain and set inAir status accordingly
+        // Check whether object is standing on terrain and set inAir status accordingly
         offGround = !map.isStandingOnTerrain(this);
 
         // Quick checks for if the enemy collides with the sides of the screen - shouldn't happen in a cave world
@@ -176,7 +121,7 @@ public abstract class Enemy extends Rectangle {
         }
     }
 
-    private void collideX(GameMap map) {
+    private void collideX(GameMap map, double wallVelocity) {
         // Handle collisions in the x direction with each nearby tile
         for (Rectangle tile : map.nearbyTileBoxes(this, Tile.Type.SOLID)) {
             // Has a collision occured?
@@ -187,12 +132,14 @@ public abstract class Enemy extends Rectangle {
                     // Set the player's x position to just touch the side of the tile based on the direction they're travelling
                     if (previousX + this.width <= tile.x) { // Moving right
                         x = tile.x - this.width;
-                        xVelocity = 0;
+                        // Wall velocity allows making it into small gaps when falling
+                        xVelocity = wallVelocity;
                         xRemainder = 0;
                     }
                     else if (previousX >= tile.x + tile.width) { // Moving left
                         x = tile.x + tile.width;
-                        xVelocity = 0;
+                        // Wall velocity allows making it into small gaps when falling
+                        xVelocity = wallVelocity;
                         xRemainder = 0;
                     }
                 }   
@@ -220,30 +167,8 @@ public abstract class Enemy extends Rectangle {
         }
     }
 
-    // Draws the enemy to the screen
-    public void draw(Graphics g, Player perry) {
-        // Define the top left corner of the screen in relation to the world origin
-        Point topLeft = new Point(
-            perry.x + perry.width / 2 - GamePanel.GAME_WIDTH / 2,
-            perry.y + perry.height / 2 - GamePanel.GAME_HEIGHT / 2
-        );
-
-        // Calculate the enemy's location on the screen
-        int screenX = this.x - topLeft.x;
-        int screenY = this.y - topLeft.y;
-
-        if (screenX < - this.width || screenX > GamePanel.GAME_WIDTH || screenY < - this.height || screenY > GamePanel.GAME_HEIGHT) {
-            return; // Don't draw the enemy if it's off-screen
-        }
-
-        // Draw lighter if i-frames are active
-        if (iFrames > 0) {
-            g.setColor(new Color(255, 128, 128));
-        } else {
-            g.setColor(Color.red);
-        }
-        g.fillRect(screenX, screenY, width, height);
-    }
+    // Called from the GamePanel class, draws the entity to the screen
+    public abstract void draw(Graphics g);
 
     public double getHealth() {
         return health;
@@ -256,21 +181,4 @@ public abstract class Enemy extends Rectangle {
             iFrames = I_FRAMES;
         }
     }
-
-    public void knockback(double strength, double direction, double xModifier, double yModifier) {
-        // If a hit just happened, activate knockback
-        if (iFrames == I_FRAMES) {
-            xVelocity += strength * Math.cos(direction) + xModifier;
-            yVelocity += strength * Math.sin(direction) + yModifier;
-        }
-    }
-
-    // Abstract attack method - different enemy types implement it different ways
-    protected abstract void attack(Player perry);
-
-    // Abstract ability method - different enemy types implement it different ways
-    public abstract void specialAbility();
-
-    // Abstract projectile method - different enemy types implement it different ways
-    public abstract Projectile[] shootProjectiles();
 }

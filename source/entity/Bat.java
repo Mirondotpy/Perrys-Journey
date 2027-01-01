@@ -5,11 +5,10 @@ Description: Bat class defines the Bat enemy type - can fly and has a dash attac
     Child of Enemy to inherit all shared enemy properties.
 */
 
-package enemy;
+package entity;
 
 import gamelogic.GamePanel;
 import map.GameMap;
-import player.Player;
 import projectile.Projectile;
 
 import java.awt.*;
@@ -23,6 +22,7 @@ public class Bat extends Enemy {
     private static final double DASH_STRENGTH = 6;
     private static final double DASH_CHANCE = 0.03; // Chance per tick
     private static final int DASH_COOLDOWN = 60; // Can dashes once every second
+    private static final double ACCELERATION = 0.3;
     private int dashCooldown = 0;
     // Flees once closer than 5 tiles from player
     private static final double FLEE_DISTANCE = 5 * GameMap.TILE_SIZE;
@@ -76,7 +76,7 @@ public class Bat extends Enemy {
             }
         }   
         else {
-            moveTowardOriginalPosition(0.5, 0.5);
+            moveTowardOriginalPosition(ACCELERATION, ACCELERATION);
         }
         
         if (dashCooldown > 0) {

@@ -5,11 +5,10 @@ Description: Slime class defines the Slime enemy type - has a melee attack and j
     Child of Enemy to inherit all shared enemy properties.
 */
 
-package enemy;
+package entity;
 
 import gamelogic.GamePanel;
 import map.GameMap;
-import player.Player;
 import projectile.*;
 
 import java.awt.*;

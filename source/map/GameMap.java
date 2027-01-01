@@ -8,6 +8,9 @@ package map;
 
 import java.awt.*;
 import java.util.List;
+
+import entity.*;
+
 import java.util.ArrayList;
 // These imports are for loading the tilemap from a text file
 // Written by GitHub Copilot
@@ -17,7 +20,6 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 // End citation
 
-import enemy.*;
 import gamelogic.GamePanel;
 
 public class GameMap {

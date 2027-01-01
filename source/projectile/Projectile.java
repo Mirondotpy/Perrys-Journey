@@ -8,9 +8,10 @@ Description: Projectile abstract class contains shared code for all projectiles.
 package projectile;
 
 import gamelogic.GamePanel;
-import player.Player;
 
 import java.awt.*;
+
+import entity.Player;
 
 public abstract class Projectile extends Rectangle {
     protected double speed;
