@@ -1,4 +1,4 @@
-package enemy;
+package entity;
 
 // Java AWT Rectangle and Graphics documentation:
 // https://docs.oracle.com/en/java/javase/17/docs/api/java.desktop/java/awt/Rectangle.html
@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import gamelogic.GamePanel;
 import map.GameMap;
 import map.Tile;
-import player.Player;
 import projectile.Projectile;
 
 /*
@@ -302,21 +301,17 @@ public class Golem extends Enemy {
 
     // Draw the Golem with Enemy, then draw the active slam arms in world-screen coordinates.
     @Override
-    public void draw(Graphics g, Player perry) {
+    public void draw(Graphics g, Point topLeft) {
         // Hide the Golem once the phase-two rocks have been released.
         if (secondPhaseDelay == -1) {
             return;
         }
-        super.draw(g, perry);
+        super.draw(g, topLeft);
 
         if (!isSlamming && !isPunching) {
             return;
         }
 
-        Point topLeft = new Point(
-            perry.x + perry.width / 2 - GamePanel.GAME_WIDTH / 2,
-            perry.y + perry.height / 2 - GamePanel.GAME_HEIGHT / 2
-        );
         g.setColor(Color.red);
         g.fillRect(activeArm.x - topLeft.x, activeArm.y - topLeft.y,
             activeArm.width, activeArm.height);
@@ -324,7 +319,7 @@ public class Golem extends Enemy {
 
     public void specialAbility() {}
 
-    public Projectile[] shootProjectiles() {
+    public Projectile[] shootProjectiles(Player perry) {
         return new Projectile[0];
     }
 }

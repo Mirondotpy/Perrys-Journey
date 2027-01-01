@@ -9,9 +9,7 @@ Description: GamePanel class runs the main game loop.
 
 package gamelogic;
 
-import player.*;
 import map.*;
-import enemy.*;
 import projectile.*;
 
 import java.awt.*;
@@ -19,6 +17,8 @@ import java.awt.event.*;
 import java.util.ArrayList;
 
 import javax.swing.*;
+
+import entity.*;
 
 public class GamePanel extends JPanel implements Runnable, KeyListener {
 
@@ -87,69 +87,26 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
 
     // Call the draw methods in each class to update positions as things move
     private void draw(Graphics g) {
+        // Define the top left corner of the screen in relation to the world origin
+        Point topLeft = new Point(
+            (int)perry.getCenterX() - GamePanel.GAME_WIDTH / 2,
+            (int)perry.getCenterY() - GamePanel.GAME_HEIGHT / 2
+        );
+
         // Drawing the map returns newly-spawned enemies
-        Enemy[] newEnemies = map.draw(g, perry);
+        Enemy[] newEnemies = map.draw(g, topLeft);
         // Add new enemies to the list
         for (Enemy enemy : newEnemies) {
             enemies.add(enemy);
         }
 
         for (Enemy enemy : enemies) {
-            enemy.draw(g, perry);
+            enemy.draw(g, topLeft);
         }
         for (Projectile projectile : projectiles) {
-            projectile.draw(g, perry);
+            projectile.draw(g, topLeft);
         }
-        perry.draw(g);
-        drawGolemHealthBar(g);
-    }
-
-    // Draw the Golem's shared health bar across both phases.
-    private void drawGolemHealthBar(Graphics g) {
-        // Wait until the Golem has actually spawned before showing the boss bar.
-        if (!bossBarVisible) {
-            bossBarVisible = enemies.stream().anyMatch(enemy -> enemy instanceof Golem);
-        }
-        if (!bossBarVisible) {
-            return;
-        }
-
-        // Find the active Golem controller; the phase-two rocks share its health.
-        Golem golem = null;
-        for (Enemy enemy : enemies) {
-            if (enemy instanceof Golem currentGolem) {
-                golem = currentGolem;
-                break;
-            }
-        }
-
-        if (golem == null) {
-            return;
-        }
-
-        // Center the bar near the top of the screen.
-        int barX = (GAME_WIDTH - BOSS_BAR_WIDTH) / 2;
-        int barY = BOSS_BAR_TOP;
-        // Convert current health into one twentieth-sized segments.
-        double healthRatio = Math.max(0, golem.getHealth()) / GOLEM_MAX_HEALTH;
-        int fillWidth = (int) (BOSS_BAR_WIDTH * healthRatio);
-
-        // Draw the empty dark bar before the red health fill.
-        g.setColor(Color.darkGray);
-        g.fillRect(barX, barY, BOSS_BAR_WIDTH, BOSS_BAR_HEIGHT);
-        g.setColor(Color.red);
-        g.fillRect(barX, barY, fillWidth, BOSS_BAR_HEIGHT);
-        // Add the black border after the fill so it remains visible.
-        g.setColor(Color.black);
-        g.drawRect(barX, barY, BOSS_BAR_WIDTH, BOSS_BAR_HEIGHT);
-
-        // Center the "Golem" label inside the bar.
-        g.setFont(g.getFont().deriveFont(Font.BOLD, 18f));
-        FontMetrics metrics = g.getFontMetrics();
-        String title = "Golem";
-        int titleX = barX + (BOSS_BAR_WIDTH - metrics.stringWidth(title)) / 2;
-        int titleY = barY + (BOSS_BAR_HEIGHT + metrics.getAscent() - metrics.getDescent()) / 2;
-        g.drawString(title, titleX, titleY);
+        perry.draw(g, topLeft);
     }
 
     // Called every frame from run, calls the move methods in the player and enemies
@@ -228,7 +185,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     private void updateEnemyAbilities() {
         for (Enemy enemy : enemies) {
             enemy.specialAbility();
-            Projectile[] newProjectiles = enemy.shootProjectiles();
+            Projectile[] newProjectiles = enemy.shootProjectiles(perry);
 
             for (Projectile projectile: newProjectiles) {
                 projectiles.add(projectile);

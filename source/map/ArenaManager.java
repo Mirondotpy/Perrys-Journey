@@ -16,11 +16,11 @@ import java.util.HashMap;
 import java.util.HashSet;
 // End citation
 
-import enemy.*;
-
 // Gson is a library that provides framework for Java to read and write JSON files
 // From https://repo1.maven.org/maven2/com/google/code/gson/gson/2.15.0/
 import com.google.gson.Gson;
+
+import entity.*;
 
 import java.nio.charset.StandardCharsets;
 

@@ -1,16 +1,14 @@
 /*
 Authors: Miron Attard
-Date modified: 2026/12/28
+Date modified: 2026/12/31
 Description: Bat class defines the Bat enemy type - can fly and has a dash attack.
     Child of Enemy to inherit all shared enemy properties.
 */
 
-package enemy;
+package entity;
 
 import gamelogic.GamePanel;
 import map.GameMap;
-import player.Player;
-import projectile.Projectile;
 
 import java.awt.*;
 
@@ -23,6 +21,7 @@ public class Bat extends Enemy {
     private static final double DASH_STRENGTH = 6;
     private static final double DASH_CHANCE = 0.03; // Chance per tick
     private static final int DASH_COOLDOWN = 60; // Can dashes once every second
+    private static final double ACCELERATION = 0.3;
     private int dashCooldown = 0;
     // Flees once closer than 5 tiles from player
     private static final double FLEE_DISTANCE = 5 * GameMap.TILE_SIZE;
@@ -33,6 +32,8 @@ public class Bat extends Enemy {
         super(x, y, BAT_SIZE, BAT_MAX_HP, isArena);
     }
 
+    // Moves the Bat towards Perry through the air
+    @Override
     public void move(GameMap map, Player perry) {
         super.move(map, perry);
         offGround = true; // Bats fly, so they're always in air
@@ -76,7 +77,7 @@ public class Bat extends Enemy {
             }
         }   
         else {
-            moveTowardOriginalPosition(0.5, 0.5);
+            moveTowardOriginalPosition(ACCELERATION, ACCELERATION);
         }
         
         if (dashCooldown > 0) {
@@ -84,15 +85,13 @@ public class Bat extends Enemy {
         }
     }
 
+    // Damage Perry
+    @Override
     public void attack(Player perry) {
         perry.damage(1);
     }
 
     // Bats don't have a special ability
+    @Override
     public void specialAbility() {}
-
-    // Bats don't shoot projectiles
-    public Projectile[] shootProjectiles() {
-        return new Projectile[0];
-    }
 }

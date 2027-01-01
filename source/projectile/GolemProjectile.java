@@ -1,7 +1,7 @@
 package projectile;
 
 import java.awt.Dimension;
-import player.Player;
+import entity.Player;
 
 /*
  * Projectile used by Golem phase-two rocks.

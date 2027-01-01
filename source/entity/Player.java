@@ -2,19 +2,19 @@
 Authors: Vishwa Theivendirarajah, Miron Attard
 Date modified: 2026/12/31
 Description: Player class represents player-controlled Perry.
-    Child of Rectangle to allow for easy drawing and collision detection.
+    Child of Entity to inherit shared collisions and physics.
 */
-package player;
+
+package entity;
 
 import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
 
 import gamelogic.GamePanel;
-import enemy.Enemy;
 import map.*;
 
-public class Player extends Rectangle {
+public class Player extends Entity {
 
     // Define player motion and size paramesters
     private static final double X_ACCELERATION_LAND = 1;
@@ -35,23 +35,11 @@ public class Player extends Rectangle {
     public static final Dimension PLAYER_SIZE_NORMAL = new Dimension(24, 60); // Need to be even numbers for integer division by 2
     public static final Dimension PLAYER_SIZE_CROUCHING = new Dimension(24, 28);
 
-    // Player velocity
-    private double yVelocity;
-    private double xVelocity;
-    // Saves the fractional components of the player's position
-    private double yRemainder = 0;
-    private double xRemainder = 0;
-    // Saves the previous position of the player for use in collision detection
-    private int previousX = 0;
-    private int previousY = 0;
-
     // Stores the status of the each key
     private boolean[] movementKeys = new boolean[256];
 
-    // Player states
-    private boolean offGround = true;
+    // Crouching state
     private boolean isCrouching = false;
-    private boolean isSwimming = false;
 
     // Jump stuff
     private boolean canJump = true;
@@ -68,8 +56,6 @@ public class Player extends Rectangle {
     // Health stuff
     private static final double MAX_HEALTH = 5;
     private static final int I_FRAMES = 60; // 1 second of invincibility after a hit
-    private double health = MAX_HEALTH;
-    private int iFrames = 0;
     private boolean respawnedFromDeath = false;
 
     // Player spawn points
@@ -92,7 +78,7 @@ public class Player extends Rectangle {
 
     // Constructor creates Perry some location with given dimensions
     public Player(int x, int y){
-        super(x, y, PLAYER_SIZE_NORMAL.width, PLAYER_SIZE_NORMAL.height);
+        super(x, y, PLAYER_SIZE_NORMAL, MAX_HEALTH, I_FRAMES);
 
         currentSword = Sword.DEFAULT;
     }
@@ -143,57 +129,12 @@ public class Player extends Rectangle {
             }
         }   
     }
-
-    // Called from GamePanel, updates the current location of the player based on gravity and water
-    public void move(GameMap map) {
-        // Record the previous position
-        previousX = x;
-        previousY = y;
-
-        // Convert movement to int
-        xRemainder += xVelocity;
-        yRemainder += yVelocity;
-        int xMovement = (int) xRemainder;
-        int yMovement = (int) yRemainder;
-
-        // Move that many pixels, and subtract off from remainder (leaving an amount from -1 to 1)
-        x += xMovement;
-        y += yMovement;
-        xRemainder -= xMovement;
-        yRemainder -= yMovement;
-
-        // Apply gravity
-        if (isSwimming) {
-            yVelocity += GamePanel.GRAVITY * GamePanel.WATER_DRAG;
-        }
-        else {
-            yVelocity += GamePanel.GRAVITY;
-        }
-        
-        // Only use air physics if not swimming
-        if (offGround && !isSwimming) {
-            yVelocity *= GamePanel.AIR_DRAG; // Apply drag on both axes
-            xVelocity *= GamePanel.AIR_DRAG;
-        }
-        else {
-            yVelocity *= GamePanel.LAND_DRAG; // Apply drag on both axes
-            xVelocity *= GamePanel.LAND_DRAG; // Y is only used when swimming
-        }
-
-        checkCollision(map);
-    }
     
-    // Called from GamePanel, handles collisions with tiles, and passes in the map to access them.
-    private void checkCollision(GameMap map) {
-        // Resolve collisions on each axis
-        collideX(map);
-        collideY(map);
-
-        // Check whether Perry is in water and set swimming status accordingly
-        isSwimming = map.isInLiquid(this);
-        // Check whether Perry is standing on terrain and set inAir status accordingly
-        offGround = !map.isStandingOnTerrain(this);
-
+    // Called from GamePanel - handles collisions with tiles and passes in the map to access them.
+    @Override
+    protected void checkCollision(GameMap map) {
+        super.checkCollision(map);
+        
         // A blocked uncrouch should be retried as soon as the player has room.
         if (isCrouching && !movementKeys[crouchKey]) {
             tryToUncrouch(map);
@@ -204,24 +145,6 @@ public class Player extends Rectangle {
             coyoteFrames = COYOTE_FRAMES;
         } else if (coyoteFrames > 0) {
             coyoteFrames--;
-        }
-
-        // Quick checks for if the player collides with the sides of the screen - shouldn't happen in a cave world
-        if (x < 0) {
-            x = 0;
-            xVelocity = 0;
-        }
-        if (x + width > map.getWorldWidth()) {
-            x = map.getWorldWidth() - width;
-            xVelocity = 0;
-        }
-        if (y < 0) {
-            y = 0;
-            yVelocity = 0;
-        }
-        if (y + height > map.getWorldHeight()) {
-            y = map.getWorldHeight() - height;
-            respawnAtMinor(); // Player fell out of the world, respawn them
         }
 
         // Update minor and major checkpoints when their tiles are touched.
@@ -241,52 +164,16 @@ public class Player extends Rectangle {
         }
     }
 
-    private void collideX(GameMap map) {
-        // Handle collisions in the x direction with each nearby tile
-        for (Rectangle tile : map.nearbyTileBoxes(this, Tile.Type.SOLID)) {
-            // Has a collision occured?
-            if (this.intersects(tile)) {
-                // Does the previous position of the player overlap this tile vertically?
-                // This makes sure that horizontal collisions aren't activated when falling on the floor
-                if (previousY + this.height > tile.y && previousY < tile.y + tile.height) {
-                    // Set the player's x position to just touch the side of the tile based on the direction they're travelling
-                    if (previousX + this.width <= tile.x) { // Moving right
-                        x = tile.x - this.width;
-                        // Give some small velocity if pushing against the wall to ensure that the player makes it into small gaps
-                        xVelocity = (movementKeys[rightKey] && !movementKeys[leftKey] ? 1 : 0);
-                        xRemainder = 0;
-                    }
-                    else if (previousX >= tile.x + tile.width) { // Moving left
-                        x = tile.x + tile.width;
-                        // Same here, but negative velocity and A instead of D
-                        xVelocity = (movementKeys[leftKey] && !movementKeys[rightKey] ? -1 : 0);;
-                        xRemainder = 0;
-                    }
-                }   
-            }
-        }
+    // Reactivate double jump when the wall is hit
+    @Override
+    protected void onGroundHit() {
+        canDoubleJump = true;
     }
 
-    private void collideY(GameMap map) {
-        // Handle collisions in the y direction with each nearby tile
-        for (Rectangle tile : map.nearbyTileBoxes(this, Tile.Type.SOLID)) {
-            // Has a collision occured?
-            if (this.intersects(tile)) {
-                // Set the player's y position to just touch the side of the tile based on the direction they're travelling
-                if (previousY + this.height <= tile.y) { // Moving down
-                    y = tile.y - this.height;
-                    yVelocity = 0;
-                    yRemainder = 0;
-                    // Ground was hit, reactivate double jump
-                    canDoubleJump = true;
-                }
-                else if (previousY >= tile.y + tile.height) { // Moving up
-                    y = tile.y + tile.height;
-                    yVelocity = 0;
-                    yRemainder = 0;
-                }
-            }
-        }
+    // Gets the added velocity for entering a gap while falling based on movement keys
+    @Override
+    protected double getWallVelocity() {
+        return (movementKeys[rightKey] ? 1 : 0) - (movementKeys[leftKey] ? 1 : 0);
     }
 
     // Called from GamePanel, moves player based on input (key presses)
@@ -309,9 +196,12 @@ public class Player extends Rectangle {
             attackCooldown--;
         }
 
-        // Decrement i-frames if damage happened recently
-        if (iFrames > 0) {
-            iFrames--;
+        if (leftRightKeys != 0) {
+            lastHorizontalDirection = leftRightKeys;
+        } else if (xVelocity > 0) {
+            lastHorizontalDirection = 1;
+        } else if (xVelocity < 0) {
+            lastHorizontalDirection = -1;
         }
 
         if (dashCooldown == 0 && movementKeys[dashKey]) {
@@ -349,14 +239,6 @@ public class Player extends Rectangle {
                 xAcceleration *= CROUCH_ACCELERATION_MODIFIER;
             }
             xVelocity += xAcceleration;
-        }
-
-        if (leftRightKeys != 0) {
-            lastHorizontalDirection = leftRightKeys;
-        } else if (xVelocity > 0) {
-            lastHorizontalDirection = 1;
-        } else if (xVelocity < 0) {
-            lastHorizontalDirection = -1;
         }
 
         // Jump on jump press unless current press was already used to jump
@@ -436,7 +318,9 @@ public class Player extends Rectangle {
     }
 
     // Called from the GamePanel class, draws the player to the screen
-    public void draw(Graphics g) {
+    // Top left point is unused because the player is always in the centre of the screen
+    @Override
+    public void draw(Graphics g, Point topLeft) {
         // Draw lighter if i-frames are active
         if (iFrames > 0) {
             g.setColor(new Color(128, 128, 255));
@@ -502,10 +386,6 @@ public class Player extends Rectangle {
         minorSpawnPoint = new Point(p);
     }
 
-    public double getHealth() {
-        return health;
-    }
-
     // Checks whether the player just died from losing their health rather than the void
     public boolean consumeRespawnedFromDeath() {
         if (respawnedFromDeath) {
@@ -516,12 +396,10 @@ public class Player extends Rectangle {
     }
 
     // Applies damage to the player
+    @Override
     public void damage(double amt) {
-        if (iFrames == 0) {
-            health -= amt;
-            // Set i-frames when damage is taken
-            iFrames = I_FRAMES;
-        }
+        super.damage(amt);
+
         if (health <= 0) {
             respawnedFromDeath = true;
             respawnAtMajor();

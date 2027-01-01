@@ -8,7 +8,8 @@ Description: DryadProjectile class defines the projectiles that Dryad enemies cr
 package projectile;
 
 import java.awt.*;
-import player.Player;
+
+import entity.Player;
 
 public class DryadProjectile extends Projectile {
 

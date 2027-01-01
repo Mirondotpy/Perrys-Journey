@@ -3,7 +3,7 @@ Authors: Miron Attard
 Date modified: 2026/12/29
 Description: Sword enum represents the different types of swords in the game and their properties.
 */
-package player;
+package entity;
 
 import map.GameMap;
 

@@ -1,4 +1,4 @@
-package enemy;
+package entity;
 
 import java.awt.Dimension;
 import java.awt.Rectangle;
@@ -7,7 +7,6 @@ import java.util.List;
 
 import map.GameMap;
 import map.Tile;
-import player.Player;
 import projectile.GolemProjectile;
 import projectile.Projectile;
 
@@ -154,7 +153,7 @@ public class GolemRock extends Enemy {
 
     // Fire one cube toward Perry after the cooldown, outside the flee range.
     @Override
-    public Projectile[] shootProjectiles() {
+    public Projectile[] shootProjectiles(Player perry) {
         if (projectileCooldown > 0 || target == null
             || Math.abs(target.getCenterX() - getCenterX()) > PROJECTILE_RANGE
             || Math.abs(target.getCenterX() - getCenterX()) <= FLEE_RANGE) {

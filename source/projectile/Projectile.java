@@ -8,9 +8,10 @@ Description: Projectile abstract class contains shared code for all projectiles.
 package projectile;
 
 import gamelogic.GamePanel;
-import player.Player;
 
 import java.awt.*;
+
+import entity.Player;
 
 public abstract class Projectile extends Rectangle {
     protected double speed;
@@ -25,13 +26,7 @@ public abstract class Projectile extends Rectangle {
         this.direction = dir;
     }
 
-    public void draw(Graphics g, Player perry) {
-        // Define the top left corner of the screen in relation to the world origin
-        Point topLeft = new Point(
-            perry.x + perry.width / 2 - GamePanel.GAME_WIDTH / 2,
-            perry.y + perry.height / 2 - GamePanel.GAME_HEIGHT / 2
-        );
-
+    public void draw(Graphics g, Point topLeft) {
         // Calculate the projectile's location on the screen
         int screenX = this.x - topLeft.x;
         int screenY = this.y - topLeft.y;
