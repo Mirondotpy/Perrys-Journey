@@ -178,6 +178,9 @@ public class GameMap {
                         case Tile.GOBLIN -> {
                             spawnedEnemies.add(new Goblin(column * TILE_SIZE, row * TILE_SIZE, false));
                         }
+                        case Tile.GOLEM -> {
+                            spawnedEnemies.add(new Golem(column * TILE_SIZE, row * TILE_SIZE, false));
+                        }
                         default -> {} // Other tile types do nothing
                     }
                     tilemap[row][column] = Tile.AIR;

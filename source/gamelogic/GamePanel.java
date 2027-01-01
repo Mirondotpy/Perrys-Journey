@@ -41,6 +41,13 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public ArrayList<Projectile> projectiles = new ArrayList<Projectile>();
     public ArenaManager arenaManager;
     public GameMap map;
+    
+    private boolean bossBarVisible;
+    // Boss health-bar dimensions and the Golem's 20-point maximum health.
+    private static final int BOSS_BAR_WIDTH = 560;
+    private static final int BOSS_BAR_HEIGHT = 28;
+    private static final int BOSS_BAR_TOP = 18;
+    private static final double GOLEM_MAX_HEALTH = 20;
 
     public GamePanel() {
         map = new GameMap(); // Create the map before determining the player's spawn point
@@ -94,6 +101,55 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
             projectile.draw(g, perry);
         }
         perry.draw(g);
+        drawGolemHealthBar(g);
+    }
+
+    // Draw the Golem's shared health bar across both phases.
+    private void drawGolemHealthBar(Graphics g) {
+        // Wait until the Golem has actually spawned before showing the boss bar.
+        if (!bossBarVisible) {
+            bossBarVisible = enemies.stream().anyMatch(enemy -> enemy instanceof Golem);
+        }
+        if (!bossBarVisible) {
+            return;
+        }
+
+        // Find the active Golem controller; the phase-two rocks share its health.
+        Golem golem = null;
+        for (Enemy enemy : enemies) {
+            if (enemy instanceof Golem currentGolem) {
+                golem = currentGolem;
+                break;
+            }
+        }
+
+        if (golem == null) {
+            return;
+        }
+
+        // Center the bar near the top of the screen.
+        int barX = (GAME_WIDTH - BOSS_BAR_WIDTH) / 2;
+        int barY = BOSS_BAR_TOP;
+        // Convert current health into one twentieth-sized segments.
+        double healthRatio = Math.max(0, golem.getHealth()) / GOLEM_MAX_HEALTH;
+        int fillWidth = (int) (BOSS_BAR_WIDTH * healthRatio);
+
+        // Draw the empty dark bar before the red health fill.
+        g.setColor(Color.darkGray);
+        g.fillRect(barX, barY, BOSS_BAR_WIDTH, BOSS_BAR_HEIGHT);
+        g.setColor(Color.red);
+        g.fillRect(barX, barY, fillWidth, BOSS_BAR_HEIGHT);
+        // Add the black border after the fill so it remains visible.
+        g.setColor(Color.black);
+        g.drawRect(barX, barY, BOSS_BAR_WIDTH, BOSS_BAR_HEIGHT);
+
+        // Center the "Golem" label inside the bar.
+        g.setFont(g.getFont().deriveFont(Font.BOLD, 18f));
+        FontMetrics metrics = g.getFontMetrics();
+        String title = "Golem";
+        int titleX = barX + (BOSS_BAR_WIDTH - metrics.stringWidth(title)) / 2;
+        int titleY = barY + (BOSS_BAR_HEIGHT + metrics.getAscent() - metrics.getDescent()) / 2;
+        g.drawString(title, titleX, titleY);
     }
 
     // Called every frame from run, calls the move methods in the player and enemies
@@ -108,6 +164,28 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
         for (Enemy enemy : enemies) {
             enemy.move(map, perry);
         }
+
+        ArrayList<GolemRock> activeRocks = new ArrayList<>();
+        for (Enemy enemy : enemies) {
+            if (enemy instanceof GolemRock rock) {
+                activeRocks.add(rock);
+            }
+        }
+        for (GolemRock rock : activeRocks) {
+            rock.setNearbyRocks(activeRocks);
+        }
+
+        // Collect spawned phase-two enemies before modifying enemies.
+        ArrayList<Enemy> phaseTwoEnemies = new ArrayList<>();
+        // Golem phase two queues rocks during move; add them once all moves finish.
+        for (Enemy enemy : enemies) {
+            if (enemy instanceof Golem golem) {
+                for (Enemy rock : golem.takePendingRocks()) {
+                    phaseTwoEnemies.add(rock);
+                }
+            }
+        }
+        enemies.addAll(phaseTwoEnemies);
 
         for (Projectile projectile : projectiles) {
             projectile.move(perry);

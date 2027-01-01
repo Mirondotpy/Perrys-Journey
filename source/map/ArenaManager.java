@@ -146,6 +146,7 @@ public class ArenaManager {
             case "SLIME" -> new Slime(pixelX, pixelY, true);
             case "BAT" -> new Bat(pixelX, pixelY, true);
             case "GOBLIN" -> new Goblin(pixelX, pixelY, true);
+            case "GOLEM" -> new Golem(pixelX, pixelY - GameMap.TILE_SIZE, true);
             default -> throw new IllegalArgumentException("Unknown enemy type: " + spawn.type());
         };
     }
