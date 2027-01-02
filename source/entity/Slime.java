@@ -21,6 +21,7 @@ public class Slime extends Enemy {
     private static final double JUMP_STRENGTH = 12;
     private static final double JUMP_CHANCE = 0.02; // Chance per tick
     private static final double X_ACCELERATION_LAND = 0.5;
+    private static final double KNOCKBACK = 8;
     // Top speed in air is 20% faster than on land, this formula takes into account the difference between air and land drag
     private static final double X_ACCELERATION_AIR = 1.2 * X_ACCELERATION_LAND * (1 - GamePanel.AIR_DRAG)/(1 - GamePanel.LAND_DRAG);
 
@@ -86,6 +87,9 @@ public class Slime extends Enemy {
     // Damage Perry
     @Override
     public void attack(Player perry) {
+        // Always knock the player up
+        double kbDirection = Math.atan2(-Math.abs(yVelocity), xVelocity);
+        perry.knockback(KNOCKBACK, kbDirection, 0, 0);
         perry.damage(1);
     }
 

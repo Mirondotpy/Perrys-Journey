@@ -1,14 +1,17 @@
+/*
+Authors: Vishwa Theivendirarajah
+Date modified: 2026/12/30
+Description: GolemProjectile class defines the projectiles that the Golem's second phase creates.
+    Child of Projectile to inherit all shared projectile properties.
+*/
+
 package projectile;
 
 import java.awt.Dimension;
 import entity.Player;
 
-/*
- * Projectile used by Golem phase-two rocks.
- * It inherits movement and drawing from Projectile.
- */
 public class GolemProjectile extends Projectile {
-    // Projectile appearance, travel speed, and damage.
+    // Projectile properties
     public static final int SIZE = 28;
     private static final double SPEED = 3.5;
     private static final double DAMAGE = 1;
@@ -18,7 +21,7 @@ public class GolemProjectile extends Projectile {
         speed = SPEED;
     }
 
-    // Use inherited straight-line movement, then damage Perry on intersection.
+    // Damage Perry
     @Override
     public void move(Player perry) {
         super.move(perry);

@@ -1,9 +1,10 @@
-package map;
 /*
-Author: Miron Attard
-Date modified: 2026/12/28
+Authors: Miron Attard, Vishwa Theivendirarajah
+Date modified: 2027/1/1
 Description: Tile enum stores different types of tiles with their properties.
 */
+
+package map;
 
 import java.awt.*;
 

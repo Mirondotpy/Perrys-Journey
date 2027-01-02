@@ -198,8 +198,8 @@ public abstract class Entity extends Rectangle {
     }
 
     public void knockback(double strength, double direction, double xModifier, double yModifier) {
-        // If a hit just happened, activate knockback
-        if (iFrames == iFrameLength) {
+        // If a hit hasn't happened yet, activate knockback
+        if (iFrames == 0) {
             xVelocity += strength * Math.cos(direction) + xModifier;
             yVelocity += strength * Math.sin(direction) + yModifier;
         }

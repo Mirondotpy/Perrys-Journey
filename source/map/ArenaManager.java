@@ -1,6 +1,6 @@
 /*
 Author: Miron Attard
-Date modified: 2026/12/31
+Date modified: 2027/1/1
 Description: ArenaManager class loads arena data from a JSON file, and handles starting, stopping, and storing arenas.
 */
 

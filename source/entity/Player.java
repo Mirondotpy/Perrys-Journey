@@ -1,6 +1,6 @@
 /*
 Authors: Vishwa Theivendirarajah, Miron Attard
-Date modified: 2026/12/31
+Date modified: 2027/1/1
 Description: Player class represents player-controlled Perry.
     Child of Entity to inherit shared collisions and physics.
 */
@@ -48,6 +48,7 @@ public class Player extends Entity {
     private int coyoteFrames = COYOTE_FRAMES;
 
     // Dash stuff
+    private boolean hasDash = true;
     private int dashFrames = 0;
     private int dashDirection = 0;
     private int dashCooldown = 0;
@@ -66,6 +67,7 @@ public class Player extends Entity {
     private Sword currentSword;
     private int attackCooldown = 0;
     private Rectangle attackHitbox = new Rectangle();
+    private boolean shieldUp = false;
     private double attackDirection = 0;
     private static final double KNOCKBACK_VELOCITY_TRANSFER = 0.5;
 
@@ -100,14 +102,23 @@ public class Player extends Entity {
     // Called from GamePanel whenever a mouse click is detected
     public void mousePressed(MouseEvent e) {
         // Only activate an attack on left click when the cooldown is over
-        if (e.getButton() == MouseEvent.BUTTON1 && attackCooldown == 0) {
+        if (e.getButton() == MouseEvent.BUTTON1 && attackCooldown == 0 && !shieldUp) {
             attackCooldown = currentSword.getCooldownTicks();
 
             // Get direction from player centre to mouse click using trig
             double dx = e.getX() - GamePanel.GAME_WIDTH / 2.0;
             double dy = e.getY() - GamePanel.GAME_HEIGHT / 2.0;
             attackDirection = Math.atan2(dy, dx);            
-        }   
+        }
+        if (e.getButton() == MouseEvent.BUTTON3 && attackCooldown < currentSword.getCooldownTicks() - currentSword.getSwingFrames()) {
+            shieldUp = true;         
+        }
+    }
+
+    public void mouseReleased(MouseEvent e) {
+        if (e.getButton() == MouseEvent.BUTTON3) {
+            shieldUp = false;            
+        }
     }
 
     // Called from GamePanel every frame and damages any enemies in the attack range
@@ -124,8 +135,8 @@ public class Player extends Entity {
             // Damage and knock back each enemy that is hit by the sword
             for (Enemy enemy: enemies) {
                 if (attackHitbox.intersects(enemy)) {
-                    enemy.damage(currentSword.getDamage());
                     enemy.knockback(currentSword.getKnockback(), attackDirection, xVelocity * KNOCKBACK_VELOCITY_TRANSFER, yVelocity * KNOCKBACK_VELOCITY_TRANSFER);
+                    enemy.damage(currentSword.getDamage());
                 }
             }
         }   
@@ -205,7 +216,7 @@ public class Player extends Entity {
             lastHorizontalDirection = -1;
         }
 
-        if (dashCooldown == 0 && movementKeys[dashKey]) {
+        if (dashCooldown == 0 && movementKeys[dashKey] && hasDash) {
             // Set dash direction to direction of motion
             if (xVelocity > 0) {
                 dashDirection = 1;
@@ -236,7 +247,7 @@ public class Player extends Entity {
             } else {
                 xAcceleration *= X_ACCELERATION_LAND;
             }
-            if (isCrouching) {
+            if (isCrouching || shieldUp) {
                 xAcceleration *= CROUCH_ACCELERATION_MODIFIER;
             }
             xVelocity += xAcceleration;
@@ -344,6 +355,7 @@ public class Player extends Entity {
         }
     }
     
+    // Called after each bossfight when Perry gains a new sword
     public void setSword(Sword sword) {
         currentSword = sword;
     }
@@ -353,11 +365,18 @@ public class Player extends Entity {
         hasDoubleJump = true;
     }
 
+    // Called when the dash ability is gained
+    public void activateDash() {
+        hasDash = true;
+    }
+
+    // Respawn at the last spawn point
     public void respawnAtMinor() {
         // Minor respawn doesn't reset health
         respawnAt(minorSpawnPoint);
     }
 
+    // Respawn at the last major spawn point
     public void respawnAtMajor() {
         // Reset health
         health = MAX_HEALTH;

@@ -1,6 +1,6 @@
 /*
 Authors: Miron Attard
-Date modified: 2026/12/29
+Date modified: 2027/1/1
 Description: Enemy abstract class contains shared code for all enemies.
     Child of Rectangle to allow for easy drawing and collision detection.
 */

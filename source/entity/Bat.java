@@ -88,6 +88,9 @@ public class Bat extends Enemy {
     // Damage Perry
     @Override
     public void attack(Player perry) {
+        // Knockback equals the bat's velocity
+        double kbDirection = Math.atan2(yVelocity, xVelocity);
+        perry.knockback(0, kbDirection, xVelocity, yVelocity);
         perry.damage(1);
     }
 
