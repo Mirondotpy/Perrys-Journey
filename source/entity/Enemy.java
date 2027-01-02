@@ -43,26 +43,28 @@ public abstract class Enemy extends Entity {
     protected boolean canSeePlayer(Player perry) {
         double dx = perry.getCenterX() - getCenterX();
         double dy = perry.getCenterY() - getCenterY();
-        return Math.abs(dx) <= GamePanel.GAME_WIDTH / 2.0
-            && Math.abs(dy) <= GamePanel.GAME_HEIGHT / 2.0;
+        return Math.abs(dx) <= GamePanel.GAME_WIDTH / 2.0 + width
+            && Math.abs(dy) <= GamePanel.GAME_HEIGHT / 2.0 + height;
     }
 
     protected boolean isAtOriginalPosition() {
-        return Math.abs(x - originalX) <= 1 && Math.abs(y - originalY) <= 1;
+        return Math.abs(x - originalX) <= 10 && Math.abs(y - originalY) <= 10;
     }
 
     protected void moveTowardOriginalPosition(double xAcceleration) {
         if (isAtOriginalPosition()) {
-            xVelocity = 0;
-            yVelocity = 0;
             return;
         }
 
-        if (x < originalX) {
-            xVelocity += xAcceleration;
-        } else if (x > originalX) {
-            xVelocity -= xAcceleration;
+        double finalXAccel = xAcceleration * Math.signum(originalX - x);
+
+        if (isSwimming) {
+            finalXAccel *= GamePanel.WATER_DRAG;
+        } else if (offGround) {
+            finalXAccel *= 1.2 * (1 - GamePanel.AIR_DRAG)/(1 - GamePanel.LAND_DRAG);
         }
+
+        xVelocity += finalXAccel;
     }
 
     // Super implementation doesn't take a player as an argument,
@@ -113,26 +115,6 @@ public abstract class Enemy extends Entity {
             g.setColor(Color.red);
         }
         g.fillRect(screenX, screenY, width, height);
-    }
-
-    public double getHealth() {
-        return health;
-    }
-
-    public void damage(double amt) {
-        if (iFrames == 0) {
-            health -= amt;
-            // Set i-frames when damage is taken
-            iFrames = I_FRAMES;
-        }
-    }
-
-    public void knockback(double strength, double direction, double xModifier, double yModifier) {
-        // If a hit just happened, activate knockback
-        if (iFrames == I_FRAMES) {
-            xVelocity += strength * Math.cos(direction) + xModifier;
-            yVelocity += strength * Math.sin(direction) + yModifier;
-        }
     }
 
     // Abstract attack method - different enemy types implement it different ways

@@ -46,6 +46,7 @@ public class ArenaManager {
     public static class Arena {
         // Final arena properties aren't modified after creation
         private final int id;
+        private final Point origin;
         private final Point[] walls;
         private final Rectangle pixelBounds;
         private final ArrayList<EnemySpawn> enemySpawns;
@@ -54,6 +55,7 @@ public class ArenaManager {
         // the rectangular area between those walls.
         private Arena(int id, Point[] walls, Rectangle tileBounds, EnemySpawn[] enemySpawns) {
             this.id = id;
+            this.origin = new Point(tileBounds.x, tileBounds.y);
             this.walls = walls;
             this.pixelBounds = new Rectangle(
                     tileBounds.x * GameMap.TILE_SIZE,
@@ -140,9 +142,9 @@ public class ArenaManager {
     }
 
     // Creates an Enemy object based on an arena's EnemySpawn record 
-    private Enemy createEnemy(EnemySpawn spawn) {
-        int pixelX = spawn.x() * GameMap.TILE_SIZE;
-        int pixelY = spawn.y() * GameMap.TILE_SIZE;
+    private Enemy createEnemy(EnemySpawn spawn, Point origin) {
+        int pixelX = (spawn.x() + origin.x) * GameMap.TILE_SIZE;
+        int pixelY = (spawn.y() + origin.y) * GameMap.TILE_SIZE;
 
         return switch (spawn.type().toUpperCase()) {
             case "SLIME" -> new Slime(pixelX, pixelY, true);
@@ -164,7 +166,7 @@ public class ArenaManager {
         // Refreshes the pending enemy spawns and spawns them
         pendingArenaEnemies.clear();
         for (EnemySpawn spawn : arena.enemySpawns) {
-            pendingArenaEnemies.add(createEnemy(spawn));
+            pendingArenaEnemies.add(createEnemy(spawn, arena.origin));
             enemiesLeft++;
             // Take into account the two rocks the Golem later spawns
             if (spawn.type.equals("GOLEM")) {

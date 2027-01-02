@@ -302,4 +302,9 @@ public class Golem extends Enemy {
     public Projectile[] shootProjectiles(Player perry) {
         return new Projectile[0];
     }
+
+    @Override
+    public void knockback(double strength, double direction, double xModifier, double yModifier) {
+        // Golems are immune to knockback
+    }
 }

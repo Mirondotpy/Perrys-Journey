@@ -121,6 +121,7 @@ public class Player extends Entity {
             // Define the hitbox where the attack deals damage
             attackHitbox = new Rectangle((int)(attackOriginX - size / 2.0), (int)(attackOriginY - size / 2.0), size, size);
 
+            // Damage and knock back each enemy that is hit by the sword
             for (Enemy enemy: enemies) {
                 if (attackHitbox.intersects(enemy)) {
                     enemy.damage(currentSword.getDamage());
